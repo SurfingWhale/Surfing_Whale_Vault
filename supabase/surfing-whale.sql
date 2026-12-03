@@ -126,24 +126,32 @@ revoke all on public.surfingwhale_photos from anon, authenticated;
 --
 -- The columns are the parts of a case-study header (app/components/
 -- CaseHeader.tsx): the kicker above the title, the facts line, the claim, and
--- the "made" rows. `section` is the directory group the row sits in on the
--- home page. Everything after that is blocks, as in a post, with tables and
--- live embeds added.
+-- the "made" rows. `track` is which shelf of the home page it sits on —
+-- data analysis, apps, early work — and `featured`/`sort` its place there.
+-- A card can point at a hand-written page (`href`, e.g. /work/padel) while its
+-- own words are being rewritten here; clear it and the card opens the
+-- studio-written version at /work/p/<slug>. `sheets` are the pictures in the
+-- folder (mockups, screens, a map), `mark` the icon beside the title,
+-- `backdrop` the picture behind the index row.
 create table if not exists public.surfingwhale_projects (
   id          uuid primary key default gen_random_uuid(),
   slug        text not null unique check (slug <> ''),
   title       text not null default '',
-  -- One or two words, for the home page stage, where names sit on one line.
+  -- One or two words, for the home page index, where names sit on one line.
   short       text not null default '',
   kicker      text not null default '',
-  -- The answer, in one or two sentences, before any of the working.
   claim       text not null default '',
-  -- What kind of work it is: "Gap analysis · 140 courts against population".
   method      text not null default '',
-  section     text not null default 'More'
-              check (section in ('Built','Spatial','Early','More')),
+  track       text not null default 'data'
+              check (track in ('data','apps','early')),
+  featured    boolean not null default false,
+  sort        integer not null default 0,
+  href        text not null default '',
   facts       jsonb not null default '[]'::jsonb,   -- ["2026", "Python · GeoPandas", …]
   made        jsonb not null default '[]'::jsonb,   -- [{"label":"Data","value":"BPS 2024"}, …]
+  sheets      jsonb not null default '[]'::jsonb,   -- [{"src":"…","alt":"…"}, …] up to three
+  mark        text not null default '',
+  backdrop    text not null default '',
   link        text not null default '',
   cover       text not null default '',
   date        date not null default current_date,
@@ -153,6 +161,16 @@ create table if not exists public.surfingwhale_projects (
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
+
+-- For a table made from an earlier version of this file.
+alter table public.surfingwhale_projects add column if not exists track text not null default 'data';
+alter table public.surfingwhale_projects add column if not exists featured boolean not null default false;
+alter table public.surfingwhale_projects add column if not exists sort integer not null default 0;
+alter table public.surfingwhale_projects add column if not exists href text not null default '';
+alter table public.surfingwhale_projects add column if not exists sheets jsonb not null default '[]'::jsonb;
+alter table public.surfingwhale_projects add column if not exists mark text not null default '';
+alter table public.surfingwhale_projects add column if not exists backdrop text not null default '';
+alter table public.surfingwhale_projects drop column if exists section;
 
 create index if not exists surfingwhale_projects_published_date
   on public.surfingwhale_projects (published, date desc);

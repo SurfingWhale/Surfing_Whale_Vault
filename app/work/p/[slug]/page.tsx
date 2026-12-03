@@ -25,6 +25,19 @@ export const revalidate = 60;
 
 type Params = { params: Promise<{ slug: string }> };
 
+/**
+ * Where this address really lives, if not here. A project whose card still
+ * points at a hand-written page (href) goes there — its words are being
+ * rewritten in the studio and are not the published version yet. An old
+ * Notion address goes to the page that replaced it, unless a published
+ * project written here has taken the address over.
+ */
+function elsewhere(slug: string, project: Awaited<ReturnType<typeof getProject>>): string | null {
+  if (project?.published && project.href) return project.href;
+  if (project?.published) return null;
+  return SUPERSEDED[slug] ?? null;
+}
+
 export async function generateStaticParams() {
   return (await listProjects()).map((p) => ({ slug: p.slug }));
 }
@@ -33,8 +46,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   // A superseded address has no project of its own any more, so this would
   // otherwise title the redirect "Not found".
-  if (SUPERSEDED[slug]) return { alternates: { canonical: SUPERSEDED[slug] } };
   const project = await getProject(slug);
+  const away = elsewhere(slug, project);
+  if (away) return { alternates: { canonical: away } };
   if (!project || !project.published) return { title: "Not found — Surfing Whale" };
 
   // The claim is the page's own first sentence, so a link pasted into a chat
@@ -57,8 +71,9 @@ export default async function ProjectPage({ params }: Params) {
   const { slug } = await params;
   // These addresses belonged to Notion rows that have written-up pages now.
   // Links to them are in other people's chats; send them on, not to a 404.
-  if (SUPERSEDED[slug]) permanentRedirect(SUPERSEDED[slug]);
   const project = await getProject(slug);
+  const away = elsewhere(slug, project);
+  if (away) permanentRedirect(away);
   // A draft has an address but no business being readable by it.
   if (!project || !project.published) notFound();
 

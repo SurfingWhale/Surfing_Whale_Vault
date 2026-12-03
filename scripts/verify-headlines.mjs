@@ -47,8 +47,11 @@ const offset = (p, n) => p.evaluate((n) => {
   check((await offset(p, last)) === 0, '3  reaching it brings every word up to rest');
 
   // Words are separate spans; the sentence must still read as one sentence.
-  const text = (await p.locator('.section-head-line').nth(1).innerText()).replace(/\s+/g, ' ').trim();
-  check(/^The longer story behind how I think about data\.$/.test(text),
+  // The index headline: the shelves under it now carry the track names and a
+  // count, set from the studio, so this is the first headline whose words
+  // are fixed in the code.
+  const text = (await p.locator('.section-head-line').nth(0).innerText()).replace(/\s+/g, ' ').trim();
+  check(/^Everything with a page of its own\.$/.test(text),
     '4  the split words still read as one sentence', text);
   await ctx.close();
 }

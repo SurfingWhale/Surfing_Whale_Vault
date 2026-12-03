@@ -12,7 +12,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Block } from "@/app/lib/writing";
-import type { MadeRow, ProjectMeta, Section } from "@/app/lib/projects";
+import type { MadeRow, ProjectMeta, Sheet, Track } from "@/app/lib/projects";
+import { AssetPicker } from "./AssetPicker";
 import { BlockEditor, PROJECT_KINDS, countWords, emptyBody, type BlockEditorHandle } from "./BlockEditor";
 import {
   ActionBar,
@@ -32,11 +33,10 @@ import {
 } from "@/app/studio/ui";
 
 // Kept here rather than imported from app/lib/projects, which is server code.
-const SECTION_OPTIONS: { value: Section; label: string }[] = [
-  { value: "Built", label: "Built — products and tools" },
-  { value: "Spatial", label: "Spatial — maps and location analysis" },
-  { value: "Early", label: "Early — first studies" },
-  { value: "More", label: "More" },
+const TRACK_OPTIONS: { value: Track; label: string }[] = [
+  { value: "data", label: "Data analysis" },
+  { value: "apps", label: "Apps — products, tools, vibecoding" },
+  { value: "early", label: "Early work" },
 ];
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -47,7 +47,13 @@ interface Head {
   kicker: string;
   claim: string;
   method: string;
-  section: Section;
+  track: Track;
+  featured: boolean;
+  sort: number;
+  href: string;
+  sheets: Sheet[];
+  mark: string;
+  backdrop: string;
   facts: string;
   made: MadeRow[];
   link: string;
@@ -55,7 +61,8 @@ interface Head {
 }
 
 const blankHead = (): Head => ({
-  title: "", short: "", kicker: "", claim: "", method: "", section: "More",
+  title: "", short: "", kicker: "", claim: "", method: "",
+  track: "data", featured: false, sort: 0, href: "", sheets: [], mark: "", backdrop: "",
   facts: "", made: [{ label: "Data", value: "" }, { label: "Tools", value: "" }],
   link: "", date: today(),
 });
@@ -135,7 +142,9 @@ export function ProjectWriter() {
     load(
       {
         title: p.title, short: p.short, kicker: p.kicker, claim: p.claim, method: p.method,
-        section: p.section, facts: (p.facts ?? []).join("\n"),
+        track: p.track ?? "data", featured: Boolean(p.featured), sort: p.sort ?? 0, href: p.href ?? "",
+        sheets: p.sheets ?? [], mark: p.mark ?? "", backdrop: p.backdrop ?? "",
+        facts: (p.facts ?? []).join("\n"),
         made: p.made?.length ? p.made : blankHead().made,
         link: p.link, date: p.date || today(),
       },
@@ -243,7 +252,7 @@ export function ProjectWriter() {
                 <input aria-label={`Row ${i + 1} label`} value={m.label} onChange={(e) => setMade(i, { label: e.target.value })}
                   placeholder="Data" className={inputClass} />
                 <input aria-label={`Row ${i + 1} value`} value={m.value} onChange={(e) => setMade(i, { value: e.target.value })}
-                  placeholder="BPS 2024, OpenStreetMap" className={inputClass} />
+                  placeholder={i === 0 ? "BPS 2024, OpenStreetMap" : ""} className={inputClass} />
                 <button type="button" onClick={() => set("made", head.made.filter((_, k) => k !== i))}
                   aria-label={`Remove row ${i + 1}`}
                   className="grid place-items-center w-11 h-11 rounded-md text-fg-muted hover:text-fg hover:bg-bg-muted transition-colors duration-200">
@@ -262,15 +271,52 @@ export function ProjectWriter() {
             <Field label="Short name" hint="One or two words, for the home page list">
               <input value={head.short} onChange={(e) => set("short", e.target.value)} maxLength={24} className={inputClass} />
             </Field>
-            <Field label="Group" hint="Where it sits in the directory">
-              <select value={head.section} onChange={(e) => set("section", e.target.value as Section)} className={inputClass}>
-                {SECTION_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            <Field label="Shelf" hint="Which section of the home page">
+              <select value={head.track} onChange={(e) => set("track", e.target.value as Track)} className={inputClass}>
+                {TRACK_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
             </Field>
           </div>
           <Field label="Method line" hint="Under the name in the directory — “Isochrone · drive-time bands against population”">
             <input value={head.method} onChange={(e) => set("method", e.target.value)} className={inputClass} />
           </Field>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Order" hint="Lower comes first on its shelf">
+              <input type="number" value={head.sort} onChange={(e) => set("sort", Number(e.target.value) || 0)}
+                className={inputClass} />
+            </Field>
+            <label className="flex items-center gap-3 sm:pt-7">
+              <input type="checkbox" checked={head.featured} onChange={(e) => set("featured", e.target.checked)}
+                className="w-5 h-5 accent-[var(--fg)]" />
+              <span className="text-[13px] text-fg">Featured — first on its shelf</span>
+            </label>
+          </div>
+
+          <Field label="Opens" hint="Leave empty to open this study at /work/p/…; or a hand-written page, e.g. /work/padel">
+            <input value={head.href} onChange={(e) => set("href", e.target.value.trim())}
+              placeholder="/work/…" className={`${inputClass} font-mono`} />
+          </Field>
+
+          <fieldset className="space-y-4 rounded-lg border border-border p-4">
+            <legend className={`${labelClass} px-1`}>Card pictures</legend>
+            <AssetPicker square label="Icon" hint="The logo or app icon beside the title"
+              value={head.mark} onChange={(v) => set("mark", v)} />
+            {[0, 1, 2].map((k) => (
+              <AssetPicker key={k}
+                label={`Folder sheet ${k + 1}`}
+                hint={k === 0 ? "Mockups, screens, a map — the last one sits on top" : undefined}
+                value={head.sheets[k]?.src ?? ""}
+                onChange={(v) => {
+                  const next = [...head.sheets];
+                  if (v) next[k] = { src: v, alt: next[k]?.alt || head.title };
+                  else next.splice(k, 1);
+                  set("sheets", next.filter(Boolean));
+                }} />
+            ))}
+            <AssetPicker label="Index backdrop" hint="Behind the name in the dark index; the first sheet if empty"
+              value={head.backdrop} onChange={(v) => set("backdrop", v)} />
+          </fieldset>
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
             <Field label="Link" hint="Optional — the live app, notebook or repo (https)">
               <input value={head.link} onChange={(e) => set("link", e.target.value.trim())} inputMode="url"

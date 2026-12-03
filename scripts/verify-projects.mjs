@@ -71,7 +71,7 @@ await pane.getByLabel(/^Facts/).fill('Gap analysis\n17 courts\n2026');
 await pane.getByLabel('Row 1 value').fill('BPS 2024 population, Google Maps venues');
 await pane.getByLabel('Row 2 value').fill('Python, GeoPandas');
 await pane.getByLabel(/^Short name/).fill('Courts');
-await pane.getByLabel(/^Group/).selectOption('Spatial');
+await pane.getByLabel(/^Shelf/).selectOption('data');
 await pane.getByLabel(/^Method line/).fill('Gap analysis · courts against population');
 
 // The body, typed the way he would: shortcuts, Enter, the table, out of it.

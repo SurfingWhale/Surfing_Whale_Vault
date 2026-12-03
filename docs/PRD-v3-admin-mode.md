@@ -2941,3 +2941,41 @@ stage already followed the scroll on touch; it was just too quiet to notice.
 - Work stage: the live row steps 8px forward.
 
 **Tests.** scripts/verify-mobile-motion.mjs, proved against all three bugs.
+
+## 50. The portfolio is managed from the studio — 2026-12-03
+
+**Asked.** "Gw gabisa atur project di admin mode… set section portofolio…
+map expand assetnya gak sebagus yang lain… craftleadtree belom ada… bedain
+mana project data analyst, mana vibecoding apps… yang nulis lo, nuansanya
+slop, gw gabisa edit isi content." Chosen: restore both Supabase projects;
+cards editable AND the case studies' text ported so he can rewrite it.
+
+**Before.** The home page's portfolio was two arrays typed into
+DirectorySection.tsx and ProjectSection.tsx: which projects, in what order,
+in which section, with which pictures, and every word of it written by me.
+
+**Now.**
+- `surfingwhale_projects` gains `track` (data / apps / early), `featured`,
+  `sort`, `href` (a hand-written page the card opens while its words are
+  being rewritten), `sheets` (up to three folder pictures), `mark` (icon) and
+  `backdrop` (behind the index row).
+- app/lib/shelf.ts is the one list both the index and the folder decks read,
+  grouped by track. If the database answers with nothing, the old cards are
+  the fallback, so a paused database never empties the section.
+- /studio → Projects: Shelf, Order, Featured, Opens, and a Card pictures
+  panel (upload, library, or a picture already on the site).
+- scripts/port-case-studies.mjs read the seven rendered case studies into
+  supabase/seed-projects.sql (≈7,700 words; inline links and code-drawn
+  figures stay on the hand-written pages). Each row opens its hand-written
+  page until he clears "Opens". CraftLeadTree is seeded as an empty draft on
+  Apps — its words are his.
+- The SQL and the seed were run in PGlite (real Postgres): both apply
+  cleanly, the seed is a no-op the second time, the schema re-runs safely.
+
+**Blocked.** Both Supabase projects were restored; neither holds the site's
+tables or its `surfing-whale` bucket (BeUntamed holds another app's files).
+Which project the deployment's SUPABASE_URL points at has to come from him.
+
+**Tests.** verify-shelf (new; proved against the shelf always falling back
+and against every card landing on one shelf). verify-headlines' sentence
+check moved to a headline whose words are still fixed in code.

@@ -10,10 +10,11 @@ import { SetupError, publishedSlug } from "@/app/lib/db";
 import type { Block, BlockKind } from "@/app/lib/writing";
 import { carriesSecret } from "@/app/lib/scrub";
 import {
-  SECTIONS,
-  SUPERSEDED,
+  TRACKS,
+  siteImage,
   type MadeRow,
-  type Section,
+  type Sheet,
+  type Track,
   configured,
   deleteProject,
   embedSrc,
@@ -42,8 +43,10 @@ function cleanBlocks(raw: unknown): Block[] {
     const caption = str(o.caption, 400).trim();
 
     if (kind === "image") {
-      const url = String(o.url ?? "");
-      if (!isOwnImage(url)) continue;
+      // Uploaded to the library, or committed under public/ — the ported
+      // case studies keep pointing at their own /work/… pictures.
+      const url = siteImage(o.url, isOwnImage);
+      if (!url) continue;
       const width = Number(o.width);
       const height = Number(o.height);
       if (!Number.isFinite(width) || !Number.isFinite(height)) continue;
@@ -68,6 +71,18 @@ function cleanBlocks(raw: unknown): Block[] {
   }
   return out;
 }
+
+const cleanSheets = (raw: unknown): Sheet[] =>
+  (Array.isArray(raw) ? raw : [])
+    .map((x) => ({ src: siteImage(x?.src, isOwnImage), alt: str(x?.alt, 200).trim() }))
+    .filter((x) => x.src)
+    .slice(0, 3);
+
+/** A hand-written page on this site: /work/padel, never another origin. */
+const cleanHref = (raw: unknown): string => {
+  const s = String(raw ?? "").trim();
+  return /^\/work\/[a-z0-9\-/]+$/.test(s) ? s : "";
+};
 
 const cleanFacts = (raw: unknown): string[] =>
   (Array.isArray(raw) ? raw : []).map((f) => str(f, 80).trim()).filter(Boolean).slice(0, 8);
@@ -121,19 +136,13 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const kept = body.slug ? null : await publishedSlug("surfingwhale_projects", id).catch(() => null);
   const slug = kept ?? toSlug(String(body.slug ?? "") || title);
   if (!slug) return NextResponse.json({ error: "That title makes no usable address." }, { status: 400 });
-  if (slug in SUPERSEDED) {
-    return NextResponse.json(
-      { error: `"${slug}" is an old address that now points to ${SUPERSEDED[slug]}. Pick another.` },
-      { status: 409 }
-    );
-  }
 
   const existing = await getProject(slug);
   if (existing && existing.id !== id) {
     return NextResponse.json({ error: `The address "${slug}" is already taken.` }, { status: 409 });
   }
 
-  const section = (SECTIONS as readonly string[]).includes(body.section) ? (body.section as Section) : "More";
+  const track = (TRACKS as readonly string[]).includes(body.track) ? (body.track as Track) : "data";
   const link = String(body.link ?? "").trim();
   const project = {
     id,
@@ -143,11 +152,17 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     kicker: str(body.kicker, 120).trim(),
     claim: str(body.claim, 1200).trim(),
     method: str(body.method, 200).trim(),
-    section,
+    track,
+    featured: Boolean(body.featured),
+    sort: Number.isFinite(Number(body.sort)) ? Number(body.sort) : 0,
+    href: cleanHref(body.href),
+    sheets: cleanSheets(body.sheets),
+    mark: siteImage(body.mark, isOwnImage),
+    backdrop: siteImage(body.backdrop, isOwnImage),
     facts: cleanFacts(body.facts),
     made: cleanMade(body.made),
     link: link && /^https:\/\//.test(link) ? link.slice(0, 500) : "",
-    cover: typeof body.cover === "string" && isOwnImage(body.cover) ? body.cover : "",
+    cover: siteImage(body.cover, isOwnImage),
     date: str(body.date, 10),
     published: Boolean(body.published),
     blocks: cleanBlocks(body.blocks),

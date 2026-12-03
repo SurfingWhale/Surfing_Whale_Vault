@@ -14,7 +14,8 @@
 //   F  with reduced motion, the plate is still
 //   G  the work stage's live row follows the scroll and steps forward
 //   H  on a phone the folders are a deck, not a column: the section is under
-//      1,500px (it was 2,740), and the deck scrolls sideways
+//      2,000px — three shelves, each a deck (stacked, it was 2,740 for two
+//      groups and 2,868+ for three) — and the deck scrolls sideways
 //   I  swiping brings the next folder to the front, opens it, and the
 //      counter says where you are
 //   J  the → button does the same without a swipe
@@ -115,7 +116,7 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
 
   console.log('-- H, I, J. the folder deck --');
   const sec = await p.evaluate(() => Math.round(document.querySelector('#project').closest('section').getBoundingClientRect().height));
-  check('H  the folders section is under 1,500px', sec < 1500, `${sec}px`);
+  check('H  the folders section is under 2,000px', sec < 2000, `${sec}px`);
   const deck = await p.evaluate(() => {
     const r = document.querySelectorAll('[data-folder-rail]')[1];
     return r ? { wide: r.scrollWidth > r.clientWidth + 50, n: r.children.length } : null;

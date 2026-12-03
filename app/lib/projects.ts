@@ -14,9 +14,36 @@ import { carriesSecret } from "./scrub";
 export { toSlug } from "./db";
 export const configured = dbConfigured;
 
-/** The home page directory's groups, in the order it shows them. */
-export const SECTIONS = ["Built", "Spatial", "Early", "More"] as const;
-export type Section = (typeof SECTIONS)[number];
+/**
+ * The shelves of the home page, in the order it shows them. A data study and
+ * an app are different claims — "I can find the answer" and "I can build the
+ * thing" — and a reader usually came for one of them.
+ */
+export const TRACKS = ["data", "apps", "early"] as const;
+export type Track = (typeof TRACKS)[number];
+export const TRACK_LABEL: Record<Track, string> = {
+  data: "Data analysis",
+  apps: "Apps",
+  early: "Early work",
+};
+
+/** A picture in the folder: a mockup, a screen, a map. */
+export interface Sheet {
+  src: string;
+  alt: string;
+}
+
+/**
+ * A picture the site may show from a project row: one uploaded to the
+ * library, or one committed under public/ (/work/…, /photos/…). Nothing from
+ * another origin — a card is a public page, and a hot-linked image is a
+ * request to someone else's server from every visitor.
+ */
+export function siteImage(url: unknown, own: (u: string) => boolean): string {
+  const s = String(url ?? "").trim();
+  if (/^\/(work|photos|maps)\/[\w\-./%]+\.(webp|png|jpe?g|svg|avif|gif)$/i.test(s)) return s;
+  return own(s) ? s : "";
+}
 
 export interface MadeRow {
   label: string;
@@ -31,7 +58,14 @@ export interface ProjectMeta {
   kicker: string;
   claim: string;
   method: string;
-  section: Section;
+  track: Track;
+  featured: boolean;
+  sort: number;
+  /** A hand-written page the card opens instead of /work/p/<slug>. */
+  href: string;
+  sheets: Sheet[];
+  mark: string;
+  backdrop: string;
   facts: string[];
   made: MadeRow[];
   link: string;
@@ -46,9 +80,24 @@ export interface Project extends ProjectMeta {
 }
 
 const META =
-  "id, slug, title, short, kicker, claim, method, section, facts, made, link, cover, date, published, words";
+  "id, slug, title, short, kicker, claim, method, track, featured, sort, href, sheets, mark, backdrop, facts, made, link, cover, date, published, words";
 
-type Row = Partial<ProjectMeta> & { id: string; slug: string; blocks?: unknown; facts?: unknown; made?: unknown };
+type Row = Partial<ProjectMeta> & {
+  id: string;
+  slug: string;
+  blocks?: unknown;
+  facts?: unknown;
+  made?: unknown;
+  sheets?: unknown;
+};
+
+const sheetsOf = (v: unknown): Sheet[] =>
+  Array.isArray(v)
+    ? v
+        .filter((x): x is Sheet => !!x && typeof x.src === "string" && x.src !== "")
+        .map(({ src, alt }) => ({ src, alt: typeof alt === "string" ? alt : "" }))
+        .slice(0, 3)
+    : [];
 
 const strings = (v: unknown): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
@@ -69,7 +118,13 @@ function toMeta(row: Row): ProjectMeta {
     kicker: row.kicker ?? "",
     claim: row.claim ?? "",
     method: row.method ?? "",
-    section: (SECTIONS as readonly string[]).includes(row.section ?? "") ? (row.section as Section) : "More",
+    track: (TRACKS as readonly string[]).includes(row.track ?? "") ? (row.track as Track) : "data",
+    featured: Boolean(row.featured),
+    sort: Number.isFinite(Number(row.sort)) ? Number(row.sort) : 0,
+    href: row.href ?? "",
+    sheets: sheetsOf(row.sheets),
+    mark: row.mark ?? "",
+    backdrop: row.backdrop ?? "",
     facts: strings(row.facts),
     made: rows(row.made),
     link: row.link ?? "",
@@ -124,13 +179,23 @@ export function embedSrc(raw: unknown): string | null {
   }
 }
 
+/** Where a card leads: the hand-written page while there is one, else its own. */
+export const cardHref = (p: Pick<ProjectMeta, "href" | "slug">) => p.href || `/work/p/${p.slug}`;
+
+/** Featured first, then the order set in the studio, then newest. */
+export function byShelf(a: ProjectMeta, b: ProjectMeta): number {
+  if (a.featured !== b.featured) return a.featured ? -1 : 1;
+  if (a.sort !== b.sort) return a.sort - b.sort;
+  return (b.date || "").localeCompare(a.date || "");
+}
+
 /** Published projects, newest first — or all, drafts too, for the studio. */
 export async function listProjects({ includeDrafts = false }: { includeDrafts?: boolean } = {}): Promise<ProjectMeta[]> {
   if (!configured()) return [];
   try {
     let query = table("surfingwhale_projects").select(META).order("date", { ascending: false }).limit(200);
     if (!includeDrafts) query = query.eq("published", true);
-    return (unwrap(await query, "List projects") as Row[]).map(toMeta);
+    return (unwrap(await query, "List projects") as Row[]).map(toMeta).sort(byShelf);
   } catch (err) {
     // Fail closed: a database that is down or paused shows no projects, and
     // the hand-written case studies carry the page alone.
@@ -164,13 +229,19 @@ export async function saveProject(p: Omit<Project, "id" | "words"> & { id?: stri
     kicker: p.kicker.slice(0, 120),
     claim: p.claim.slice(0, 1200),
     method: p.method.slice(0, 200),
-    section: p.section,
+    track: p.track,
+    featured: p.featured,
+    sort: Math.max(-999, Math.min(999, Math.round(p.sort))),
+    href: p.href.slice(0, 200),
+    sheets: p.sheets.slice(0, 3).map((x) => ({ src: x.src.slice(0, 500), alt: x.alt.slice(0, 200) })),
+    mark: p.mark.slice(0, 500),
+    backdrop: p.backdrop.slice(0, 500),
     facts: p.facts.slice(0, 8).map((f) => f.slice(0, 80)),
     made: p.made.slice(0, 10).map((m) => ({ label: m.label.slice(0, 40), value: m.value.slice(0, 300) })),
     link: p.link.slice(0, 500),
     date: p.date || today(),
     published: p.published,
-    cover: p.cover || firstImage || "",
+    cover: p.cover || p.sheets[0]?.src || firstImage || "",
     words: countWords(p.blocks),
     blocks: p.blocks,
   };
