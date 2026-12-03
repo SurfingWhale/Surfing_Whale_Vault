@@ -16,7 +16,7 @@
 // cancel; break one thing at a time.
 import { chromium } from 'playwright';
 const PORT = process.argv[2], PATH = process.argv[3] || '/work/salespal';
-const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+const b = await chromium.launch({ executablePath: (process.env.CHROMIUM_PATH ?? '/opt/pw-browsers/chromium') });
 const ctx = await b.newContext({ viewport: { width: 430, height: 900 } });
 const p = await ctx.newPage();
 

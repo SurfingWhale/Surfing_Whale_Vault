@@ -11,7 +11,7 @@
 // → closed the viewer. That is why D exists.
 import { chromium } from 'playwright';
 const PORT = process.argv[2] || '3000';
-const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const b=await chromium.launch({executablePath:(process.env.CHROMIUM_PATH ?? '/opt/pw-browsers/chromium')});
 const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true});
 const p=await ctx.newPage();
 const isOpen=()=>p.evaluate(()=>!!document.querySelector('[role=dialog][aria-modal=true]'));

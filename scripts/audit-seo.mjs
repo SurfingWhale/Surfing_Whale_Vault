@@ -12,7 +12,7 @@
 // from here and a checker that pretends otherwise is worse than none.
 import { chromium } from 'playwright';
 const PORT=process.argv[2]||'3477';
-const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const b=await chromium.launch({executablePath:(process.env.CHROMIUM_PATH ?? '/opt/pw-browsers/chromium')});
 const ctx=await b.newContext({viewport:{width:1280,height:900}});
 const p=await ctx.newPage();
 

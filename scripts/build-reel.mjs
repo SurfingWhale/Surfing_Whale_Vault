@@ -40,7 +40,7 @@ const FILMS = {
 };
 
 const SHELL = process.env.REMOTION_HEADLESS_SHELL
-  ?? '/opt/pw-browsers/chromium_headless_shell-1194/chrome-linux/headless_shell';
+  ?? '/opt/pw-browsers/chromium_headless_shell';
 if (!existsSync(SHELL)) {
   console.error(`No chrome-headless-shell at ${SHELL}.`);
   console.error('Set REMOTION_HEADLESS_SHELL to one, or run `npx playwright install chromium`.');

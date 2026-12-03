@@ -2701,3 +2701,52 @@ not change" would read as a pass on a page with no toggle at all.
 Proved against the bug: removing the `localStorage` write turns check 4 red
 and check 6 red behind it, while 1, 2, 3 and 5 stay green — in-session
 switching still works, which is exactly the shape of a persistence fault.
+
+## 45. A project can be added without touching code — 2026-12-03
+
+Fauzy: *"gw gabisa nulis project manual tanpa bantuan lu."* He had added a
+project (FigCraftTree) and expected it on the site.
+
+The pipeline for that already existed: a row in `DA&WEB_Projects` with
+`Visibility = Public` and `#Finished` gets its own page at `/work/p/<slug>`
+and a card in the project section, no code involved. What did not exist was
+the step that matters. **The stage on `/` — the dark directory, the one list a
+visitor actually reads — was an array of seven rows typed into
+`DirectorySection.tsx`.** A Notion project reached every surface except the
+one people look at, so adding a project in practice meant editing TypeScript.
+
+The stage now appends every row `getProjects` returns, after the hand-written
+seven, in a group called *More*. `getProjects` already applies the full gate
+and drops superseded rows, so nothing appears twice and nothing restricted
+appears at all. Unreachable Notion returns `[]` and the stage shows exactly
+what it showed before.
+
+The stage sets names at display size and needs them on one line, so a Notion
+title stands as its short name up to its first spaced dash or colon —
+"Padel Bintaro — Isochrone & Gap Analysis" becomes "Padel Bintaro" — and a
+title still longer than 24 characters is shown whole rather than cut
+mid-thought. `NotionProject` gained `type` (Project Type) for the method line.
+
+**Not verified from here.** This container has no `NOTION_API_KEY`, so only
+the fail-closed path was exercised: seven rows, every checker green. The
+first run with real rows is in production.
+
+FigCraftTree itself was not found: not in `DA&WEB_Projects` (newest row there
+is 23 October), not in workspace search under three spellings, not in the
+repository. It was added somewhere the site does not read.
+
+### The checkers had never declared their own dependency
+
+In a fresh container every Playwright checker crashed before running. Two
+causes, both latent since the first checker was written:
+
+- `playwright` was imported by eighteen scripts and **never listed in
+  `package.json`**. Every previous container happened to provide it. Now a
+  devDependency, pinned at 1.63.0, the version the image ships.
+- All eighteen hardcoded `/opt/pw-browsers/chromium-1194/…`. The image moved
+  to build 1243 and every path broke at once. They now use the stable symlinks
+  the image maintains, `/opt/pw-browsers/chromium` and
+  `/opt/pw-browsers/chromium_headless_shell`, overridable with `CHROMIUM_PATH`.
+
+A checker that only runs on the machine it was written on is checking the
+machine.

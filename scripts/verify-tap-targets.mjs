@@ -16,7 +16,7 @@ import { chromium } from 'playwright';
 const PORT = process.argv[2] || '3477';
 const PAGES = ['/', '/photo', '/writing', '/testament', '/work/crime-la', '/work/padel', '/work/coffee-access', '/work/finance-dashboard', '/work/salespal', '/work/dalrs', '/colophon'];
 const MIN = 24;
-const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+const b = await chromium.launch({ executablePath: (process.env.CHROMIUM_PATH ?? '/opt/pw-browsers/chromium') });
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
 const p = await ctx.newPage();
 let fails = 0;

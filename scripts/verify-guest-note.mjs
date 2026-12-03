@@ -28,7 +28,7 @@ const NOTES = { notes: [
   { id: '2', name: 'Rina', message: 'Suka banget sama fotonya', date: '2026-09-28' },
   { id: '3', name: 'Tom', message: 'The crime map is excellent work.', date: '2026-09-20' },
 ]};
-const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+const b = await chromium.launch({ executablePath: (process.env.CHROMIUM_PATH ?? '/opt/pw-browsers/chromium') });
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
 await ctx.route('**/api/guest-notes', r => r.request().method() === 'GET' ? r.fulfill({ json: NOTES }) : r.continue());
 const p = await ctx.newPage();

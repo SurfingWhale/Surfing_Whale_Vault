@@ -126,6 +126,9 @@ export interface NotionProject {
     image: string;
     date: string;
     subGroup: string;
+    /** Project Type, e.g. "Data Analysis/Python". Shown as the method line in
+        the homepage directory, where a row has to say what kind of work it is. */
+    type: string;
     }
 
     /**
@@ -338,6 +341,7 @@ async function reach(input: string, init?: RequestInit): Promise<Response | null
         image: publicImage(page.properties.Image?.url ?? ""),
         date: page.properties.Date?.date?.start ?? "",
         subGroup: page.properties["Sub Group"]?.status?.name ?? "",
+        type: page.properties["Project Type"]?.select?.name ?? "",
     }));
     }
 

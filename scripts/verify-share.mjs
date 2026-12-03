@@ -26,7 +26,7 @@ const PATHS = process.argv[3]
      '/work/dalrs', '/colophon'];
 const CANON = /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}\//;
 
-const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+const b = await chromium.launch({ executablePath: (process.env.CHROMIUM_PATH ?? '/opt/pw-browsers/chromium') });
 let fail = 0;
 const check = (ok, name, detail) => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`);

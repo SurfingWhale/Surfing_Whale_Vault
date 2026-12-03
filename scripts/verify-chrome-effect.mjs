@@ -5,7 +5,7 @@ import { PNG } from 'pngjs';
 // page rather than a prototype. Added because "it works" is not a claim
 // anyone should have to take on trust.
 const PORT = process.argv[2];
-const b = await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const b = await chromium.launch({executablePath:(process.env.CHROMIUM_PATH ?? '/opt/pw-browsers/chromium')});
 const ctx = await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2});
 const p = await ctx.newPage();
 await p.goto(`http://localhost:${PORT}/`,{waitUntil:'networkidle'});

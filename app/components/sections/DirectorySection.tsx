@@ -11,6 +11,7 @@
 import { type WorkRow } from "@/app/components/WorkIndex";
 import { WorkStage } from "@/app/components/WorkStage";
 import { SectionLabel } from "@/app/components/SectionLabel";
+import { getProjects, type NotionProject } from "@/app/lib/notion";
 
 // Grouped by the kind of claim the work makes, not by date. "Spatial" and
 // "Built" are two different things to be able to do, and a reader deciding
@@ -96,7 +97,43 @@ const ROWS: WorkRow[] = [
   },
 ];
 
-export function DirectorySection() {
+/**
+ * A Notion row, as a directory row.
+ *
+ * WHY THIS EXISTS. The rows above are typed into this file, so the most
+ * visible list on the site — the dark stage on / — could only be changed by
+ * editing TypeScript. A project added in Notion got its own page and a card
+ * further down, and never reached the one place a visitor actually looks.
+ * Adding a project should not need a code change, so every row that passes
+ * the publishing gate now appears here too, after the hand-written ones.
+ *
+ * getProjects already applies the full gate (PUBLISHING-RULES §3) and drops
+ * superseded rows, so nothing appears twice and nothing restricted appears at
+ * all. If Notion is unreachable it returns [], and the stage shows exactly the
+ * hand-written rows it showed before — fail-closed.
+ */
+function fromNotion(p: NotionProject): WorkRow {
+  // The stage sets names at display size and wants them on one line, so the
+  // short name is the title up to its first dash or colon: "Padel Bintaro —
+  // Isochrone & Gap Analysis" stands as "Padel Bintaro". The full title still
+  // runs on the project's own page.
+  const short = p.title.split(/\s[—–-]\s|:\s/)[0].trim();
+  const real = p.image && !p.image.includes("placeholder") ? p.image : undefined;
+  return {
+    href: `/work/p/${p.slug}`,
+    title: p.title,
+    short: short.length <= 24 ? short : undefined,
+    year: p.date ? p.date.slice(2, 4) : "",
+    method: p.type || "From the notebook",
+    group: "More",
+    image: real,
+    backdrop: real,
+    alt: real ? p.title : undefined,
+  };
+}
+
+export async function DirectorySection() {
+  const rows = [...ROWS, ...(await getProjects().catch(() => [])).map(fromNotion)];
   return (
     <section
       data-spot
@@ -114,7 +151,7 @@ export function DirectorySection() {
       {/* Edge to edge, not boxed in the column: the work is the backdrop, and
           a backdrop with a margin round it is a card. */}
       <div data-reveal>
-        <WorkStage label="Work" rows={ROWS} />
+        <WorkStage label="Work" rows={rows} />
       </div>
     </section>
   );

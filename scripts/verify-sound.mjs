@@ -28,7 +28,7 @@ import { mkdirSync } from 'fs';
 const SHOTS = new URL('.shots/', import.meta.url).pathname.replace(/\/$/, '');
 mkdirSync(SHOTS, { recursive: true });
 const PORT = process.argv[2] || '3477';
-const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const b=await chromium.launch({executablePath:(process.env.CHROMIUM_PATH ?? '/opt/pw-browsers/chromium')});
 const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true});
 // the Apple CDN is not reachable from here; stand in a real tone of the same length
 await ctx.route('**/mzaf_*', r=>r.fulfill({status:200,contentType:'audio/wav',path:`${process.cwd()}/scripts/fixtures/tone.wav`}));

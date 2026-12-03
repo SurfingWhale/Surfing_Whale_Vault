@@ -15,7 +15,7 @@
 import { chromium } from 'playwright';
 import { createHash } from 'crypto';
 const PORT = process.argv[2] || '3477';
-const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+const b = await chromium.launch({ executablePath: (process.env.CHROMIUM_PATH ?? '/opt/pw-browsers/chromium') });
 let fails = 0;
 const check = (n, ok, got) => { console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${n}${ok ? '' : '  -> ' + got}`); if (!ok) fails++; };
 

@@ -17,7 +17,7 @@
 import { chromium } from 'playwright';
 const PORT=process.argv[2];
 const PATH=process.argv[3] || '/';
-const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const b=await chromium.launch({executablePath:(process.env.CHROMIUM_PATH ?? '/opt/pw-browsers/chromium')});
 for (const theme of ['light','dark']) {
   const ctx=await b.newContext({viewport:{width:430,height:900}});
   const p=await ctx.newPage();

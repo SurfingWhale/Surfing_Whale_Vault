@@ -5,7 +5,7 @@
 // which is right inside the home page and wrong when the label IS the page.
 const BASE = 'http://localhost:' + (process.argv[2] || '3000');
 import { chromium } from 'playwright';
-const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const b=await chromium.launch({executablePath:(process.env.CHROMIUM_PATH ?? '/opt/pw-browsers/chromium')});
 const p=await (await b.newContext({viewport:{width:430,height:900}})).newPage();
 // /archive is not a page any more: it redirects home, so reading its h1 would
 // only re-check the home page. Its redirect is asserted on its own below.
