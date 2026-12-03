@@ -7,7 +7,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export interface Sheet {
   /** Drawn artwork. Preferred over src: at this size a real screenshot is an
@@ -57,6 +57,29 @@ export function CaseFolder({
   // use right now. A keyboard activation records nothing and falls through to
   // the link, which is right — focus has already opened the folder.
   const pointer = useRef("");
+  const root = useRef<HTMLElement>(null);
+
+  // ON A PHONE THE FOLDER OPENS AS YOU SCROLL PAST IT. The tap-to-peek above
+  // was right in principle and invisible in practice: nobody taps a card to
+  // see whether it does something, so on a phone every folder stayed shut and
+  // the section read as a column of blank white cards with a title at the
+  // foot. Scrolled into the middle of the screen, it opens — the same
+  // "where you are is what is live" rule the work stage above follows — and
+  // closes again as it leaves. Having been seen open, the next tap goes
+  // straight through to the case study.
+  useEffect(() => {
+    const el = root.current;
+    if (!el || !window.matchMedia("(hover: none)").matches) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setOpen(entry.isIntersecting);
+        if (entry.isIntersecting) setPeeking(true);
+      },
+      { rootMargin: "-38% 0px -38% 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const onClick = (e: React.MouseEvent) => {
     const touched = pointer.current === "touch" || pointer.current === "pen";
@@ -77,6 +100,8 @@ export function CaseFolder({
   return (
     <Tag
       {...nav}
+      ref={root}
+      data-folder-open={open ? "" : undefined}
       onPointerDown={(e: React.PointerEvent) => {
         pointer.current = e.pointerType;
       }}
@@ -87,7 +112,7 @@ export function CaseFolder({
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
       onFocus={() => setOpen(true)}
-      onBlur={() => setOpen(false)}
+      onBlur={() => { if (!window.matchMedia("(hover: none)").matches) setOpen(false); }}
       aria-label={
         peeking ? `Open: ${title} — ${subtitle}` : `${title} — ${subtitle}`
       }

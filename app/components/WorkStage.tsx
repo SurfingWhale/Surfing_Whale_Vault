@@ -179,7 +179,13 @@ export function WorkStage({ rows, label }: { rows: WorkRow[]; label: string }) {
                     { "--row-dim": live ? 1 : Math.max(0.52, 0.78 - Math.abs(i - active) * 0.09) } as React.CSSProperties
                   }
                 >
-                  <span className="inline-flex items-baseline gap-2 sm:gap-3 max-w-full">
+                  {/* The live row steps forward. On a phone this is the
+                      visible half of "the row you have scrolled to": the
+                      accent rule alone was too quiet to read as following. */}
+                  <span
+                    className="inline-flex items-baseline gap-2 sm:gap-3 max-w-full transition-transform duration-300 ease-[var(--ease-out)] motion-reduce:transition-none"
+                    style={{ transform: `translateX(${live ? "8px" : "0px"})` }}
+                  >
                     <span
                       // Oswald 700: condensed like Bebas but with a real bold
                       // and a real lowercase, so the names read as names

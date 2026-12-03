@@ -2914,3 +2914,30 @@ or paste any Notion-only project (datelogs, CraftLeadTree) into the studio.
 against the bug. verify-rhythm and verify-showreel were red before this change
 (ShareButton's 10px step; the SalesPal reel is a Remotion player, not a
 `<video>`).
+
+## 49. A phone gets the motion too — 2026-12-03
+
+**Asked.** "Pas gw scroll ke bawah interactive di mobile-nya hilang… mapnya
+gede banget di mobile." With eight component libraries to research
+(boardui, kobra.systems, uiarc, evilcharts, transitions.dev, beui, affectui,
+bencho). Read rendered in a browser; what they share for touch is that their
+demos are sorted by *Press · Drag · Slide · Swipe*, not hover — on a phone the
+interaction is something the thumb does, and scrolling is the one thing a
+thumb always does.
+
+**Found.** The case folders open on hover only (a tap-to-peek existed, but
+nobody taps a card to see whether it does something), so on a phone the
+section was blank white cards with a title at the foot. The map plate was
+46svh — a 390px square — and pushed the name off the first screen. The work
+stage already followed the scroll on touch; it was just too quiet to notice.
+
+**Changed.**
+- CaseFolder: on `(hover: none)`, a folder opens while it is in the middle of
+  the screen and shuts as it leaves; seen open, a tap goes straight through.
+- Hero plate: clamp(220px, 31svh, 300px) on a phone, in a clipping frame, and
+  the map settles from 1.18× as it scrolls through (CSS scroll timeline on the
+  frame — `view()` on the picture measured against the clipping frame and never
+  moved). Still under reduced motion or without scroll timelines.
+- Work stage: the live row steps 8px forward.
+
+**Tests.** scripts/verify-mobile-motion.mjs, proved against all three bugs.

@@ -130,17 +130,21 @@ export function HeroSection() {
           image is an image, the card is on the page's own surface, and the
           contrast is whatever the page's contrast already is. */}
       <figure data-reveal className="hero-plate">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={copy.frame.image}
-          alt={copy.frame.alt}
-          // The crop is named per image rather than centred. At 390 a centred
-          // cover crop on the isochrone map landed on empty suburb and cut
-          // every branch out of the picture — the one thing the plate exists
-          // to show.
-          style={{ objectPosition: copy.frame.focus ?? "50% 50%" }}
-          fetchPriority="high"
-        />
+        {/* The frame clips; the picture inside it moves. A picture scaled
+            in place would spill over the card under it. */}
+        <div className="hero-plate-frame">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={copy.frame.image}
+            alt={copy.frame.alt}
+            // The crop is named per image rather than centred. At 390 a centred
+            // cover crop on the isochrone map landed on empty suburb and cut
+            // every branch out of the picture — the one thing the plate exists
+            // to show.
+            style={{ objectPosition: copy.frame.focus ?? "50% 50%" }}
+            fetchPriority="high"
+          />
+        </div>
 
         <figcaption className="frame hero-card">
           <div className="hero-card-head">

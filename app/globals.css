@@ -1741,16 +1741,43 @@ html[data-foot] .visitor-card {
   flex-direction: column;
 }
 
-.hero-plate > img {
+.hero-plate-frame {
+  overflow: hidden;
+  background: var(--bg-muted);
+}
+
+.hero-plate-frame > img {
   display: block;
   width: 100%;
-  /* Tall enough on a phone to be a plate rather than a banner, short enough
-     that the card under it is on the first screen. The card is the half that
-     says who this is; a picture that fills the whole screen on a phone makes
-     the name something you have to scroll for. */
-  height: 46svh;
+  /* A plate rather than a banner, and no more. It was 46svh — a 390px square
+     of map on a phone, which pushed the name off the first screen and read as
+     "the map is huge" rather than as a picture with a card under it. */
+  height: clamp(220px, 31svh, 300px);
   object-fit: cover;
-  background: var(--bg-muted);
+  transform-origin: 50% 40%;
+}
+
+/* As the plate scrolls through the screen the map settles from slightly
+   close to its full frame — the one thing on the first screen that answers
+   the thumb. Scroll-driven, so it costs no script, stops when the scroll
+   stops, and runs backwards when the reader does. Where the browser has no
+   scroll timeline, or the reader asked for less motion, it is a still. */
+/* The timeline is the FRAME's, named, not view() on the picture: the frame
+   clips with overflow: hidden, which makes it the picture's nearest scroll
+   container, and view() measured against that never moved at all. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-plate-frame { view-timeline: --plate block; }
+    .hero-plate-frame > img {
+      animation: plate-settle linear both;
+      animation-timeline: --plate;
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+@keyframes plate-settle {
+  from { transform: scale(1.18) translateY(3%); }
+  to   { transform: scale(1.04) translateY(-1.5%); }
 }
 
 .hero-card {
@@ -1857,7 +1884,7 @@ html[data-foot] .visitor-card {
 }
 
 @media (min-width: 66rem) {
-  .hero-plate > img {
+  .hero-plate-frame > img {
     /* Most of the first screen, with the top of the card showing under it —
        enough that the page reads as "a picture AND something below it" rather
        than as a full-bleed photo a reader has to guess has more under it. */
