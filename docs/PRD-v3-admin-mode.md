@@ -2750,3 +2750,65 @@ causes, both latent since the first checker was written:
 
 A checker that only runs on the machine it was written on is checking the
 machine.
+
+## 46. Section headlines, and why the page read as monotonous — 2026-12-03
+
+Fauzy sent a screen recording of byblessing.com as a reference: *"lebih bagus
+dan interactive… instead feels monoton kaya sekarang."*
+
+What the recording actually shows, frame by frame: a loading counter; the hero
+photograph uncovered in a staircase of blocks; the name typed in letter by
+letter; a magazine-cover hero with an "Inside" table of contents; headings that
+slide up out of a mask as they are reached; numbered rows; a giant wordmark
+running off the bottom edge.
+
+The diagnosis, from a full-page capture of `/` at 390px, was not missing
+motion. The site already had a loading counter and sixteen sections that rise
+into place. **It was one gesture, at one scale, nine times.** Every section
+opened with an 11px label and a 13px grey sentence; below the first screen,
+nothing on a 9,000px page was larger than 15px. The reference's sections open
+on *FEATURED WORK* and *HAVE A BRAND TO BUILD?* — the scale jump is what
+reads as alive, and the motion rides on it.
+
+### What changed
+
+The sentence under each section label is now the section's headline: its first
+sentence set large (26 / 36 / 48px by breakpoint) in Plus Jakarta Sans, and
+whatever follows at body size beneath it. "The longer story behind how I think
+about data." stands at 48px beside the cases; "5 projects." reads as a
+statement rather than a footnote.
+
+Each word sits in its own mask and slides up from behind its edge once, when
+the section is reached — the reference's heading reveal. The words are rendered
+on the server, so with no script or with reduced motion they are simply there.
+
+### What was deliberately not taken
+
+| From the reference | Why not |
+| --- | --- |
+| Condensed display caps for headings | The brand book: Oswald is for wordmarks, "never as a heading face" |
+| The name typed in letter by letter | "An entrance that delays reading" — Never, item one |
+| A second loading counter | The intro already has one |
+| Labels at display size | One label specification; a second voice is drift |
+
+### The rail
+
+On a wide screen the label sits in a three-column sticky rail, where a 48px
+sentence would break into a stack of single words. `SectionLabel` now returns
+two siblings — the rail, and the headline — so inside `.frame-split` the
+headline lands in the content column beside it.
+
+### Checked
+
+`verify-headlines.mjs`: a guard that the headlines exist; a headline below the
+fold waits masked; reaching it brings every word to rest; the split words still
+read as one sentence; and with no script *and* with reduced motion, all seven
+are at rest from the start. Removing the rule that brings words to rest turns
+check 3 red and nothing else.
+
+`verify-rhythm` reports the same two failures before and after — both from the
+one 10px value at `ShareButton.tsx:99`, already on `main`.
+
+The reference itself could not be opened from this session; the network
+refuses the host. A personal environment, `surfing-whale`, now allows it for
+the next session.

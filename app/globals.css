@@ -559,6 +559,49 @@ body:has(.photo-row) {
     transform 620ms var(--ease-out) var(--reveal-delay, 0ms);
 }
 
+/* ---- Section headlines ----------------------------------------------------
+   The sentence under each section label, set large (SectionLabel.tsx). Plus
+   Jakarta Sans, the reading face: the brand book keeps Oswald for wordmarks.
+   One step up the scale per breakpoint, so the jump from 11px label to
+   headline is the contrast the page was missing. */
+.section-head-line {
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  color: var(--fg);
+  max-width: 22ch;
+  text-wrap: balance;
+}
+@media (min-width: 640px) { .section-head-line { font-size: 36px; } }
+@media (min-width: 66rem)  { .section-head-line { font-size: 48px; line-height: 1.06; } }
+
+/* Each word sits in a mask a little taller than its line, so descenders are
+   not clipped, and slides up from behind the mask's bottom edge. */
+.mask-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.mask-word > span { display: inline-block; }
+
+/* The words carry the motion, so the block itself does not also fade up —
+   two motions on one line read as a stutter. */
+.js-reveal [data-reveal="words"] {
+  opacity: 1;
+  transform: none;
+}
+.js-reveal [data-reveal="words"] .mask-word > span {
+  transform: translateY(105%);
+  transition: transform 720ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 32ms);
+}
+.js-reveal [data-reveal="words"].is-revealed .mask-word > span {
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .js-reveal [data-reveal] {
     opacity: 1;
