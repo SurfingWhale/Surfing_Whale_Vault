@@ -67,6 +67,86 @@ const PLATES: Frame[][] = [
   ],
 ];
 
+// ---- The deal ----------------------------------------------------------------
+// The board used to be there, finished, the moment the intro's wave cleared —
+// so the first screen arrived as a still and the site read as static from its
+// first frame. Now it is dealt: the word arrives, then the plates leave it one
+// at a time and travel out to where they are pinned, each on a curve rather
+// than a straight line, in order round the word like cards round a table.
+//
+// It is an entrance, and the brand book is wary of those ("an entrance that
+// delays reading"). So it is held to what keeps one honest: there is nothing
+// on this screen to read except the word, which arrives first; the page
+// scrolls the whole time; it runs once per load and never again; under
+// reduced motion it does not run at all; and if the script never arrives, a
+// CSS backstop in globals.css puts every plate where it belongs after six
+// seconds regardless.
+const WORD_MS = 700;
+const DEAL_FROM = 260;   // the first plate leaves while the word is landing
+const CARD_MS = 640;
+const STAGGER = 115;     // six plates are all on the board inside ~1.5s
+/** How far round the word each plate swings on its way out. Negative is
+ *  clockwise on screen, which is the direction they are dealt in. */
+const SWEEP = -38 * (Math.PI / 180);
+
+function deal(stage: HTMLElement, word: HTMLElement | null) {
+  stage.dataset.dealt = "running";
+  const ease = "cubic-bezier(0.2, 0.7, 0.2, 1)";
+
+  word?.animate(
+    [
+      { opacity: 0, transform: "scale(0.84)", filter: "blur(14px)" },
+      { opacity: 1, transform: "none", filter: "blur(0)" },
+    ],
+    { duration: WORD_MS, easing: ease, fill: "backwards" }
+  );
+
+  // The pivot is the word: every plate starts there and goes out from it.
+  const anchor = (word ?? stage).getBoundingClientRect();
+  const px = anchor.left + anchor.width / 2;
+  const py = anchor.top + anchor.height / 2;
+
+  const plates = Array.from(stage.querySelectorAll<HTMLElement>(".hallo-plate"))
+    .filter((el) => el.offsetParent !== null) // two are display:none on a phone
+    .map((el) => {
+      const r = el.getBoundingClientRect();
+      const fx = r.left + r.width / 2 - px;   // pivot -> resting place
+      const fy = r.top + r.height / 2 - py;
+      return { el, fx, fy, angle: Math.atan2(fy, fx) };
+    })
+    // Dealt round the word, starting from twelve o'clock and going clockwise,
+    // so the order reads as a circle rather than as the DOM's order.
+    .sort((a, b) => norm(a.angle) - norm(b.angle));
+
+  let last: Animation | undefined;
+  plates.forEach(({ el, fx, fy }, k) => {
+    // Halfway out, the plate is 55% of the way there and swung SWEEP round
+    // the word — that offset off the straight line is what makes the path a
+    // curve. Expressed as translates relative to its resting place.
+    const c = Math.cos(SWEEP), sn = Math.sin(SWEEP);
+    const mx = 0.55 * (fx * c - fy * sn) - fx;
+    const my = 0.55 * (fx * sn + fy * c) - fy;
+    const tilt = fx < 0 ? 1 : -1;
+    last = el.animate(
+      [
+        { opacity: 0, transform: `translate(${-fx}px, ${-fy}px) rotate(${22 * tilt}deg) scale(0.5)` },
+        { opacity: 1, offset: 0.5, transform: `translate(${mx}px, ${my}px) rotate(${-7 * tilt}deg) scale(1.04)` },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: CARD_MS, delay: DEAL_FROM + k * STAGGER, easing: ease, fill: "backwards" }
+    );
+  });
+
+  const done = () => { stage.dataset.dealt = "done"; };
+  if (last) last.finished.then(done, done); else done();
+}
+
+/** An angle measured from twelve o'clock, clockwise, in [0, 2π). */
+function norm(a: number) {
+  const t = a + Math.PI / 2;
+  return ((t % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+}
+
 /** Where the note sits. The reference alternates; so does this. */
 const NOTE_ABOVE = [true, false, true, false, true, false];
 
@@ -105,6 +185,39 @@ function Plate({ frames, i, tick, of }: { frames: Frame[]; i: number; tick: numb
 export function HalloSection() {
   const [tick, setTick] = useState(0);
   const stage = useRef<HTMLElement>(null);
+  const word = useRef<HTMLDivElement>(null);
+
+  // The deal waits for the intro. While <html> carries `intro` the overlay is
+  // still covering the page; when `intro-out` arrives its wave starts to
+  // uncover it, and the deal begins once the page is clear, so the first
+  // plate leaves the word in full view. On a load with no intro — seen already this session —
+  // it begins at once.
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const release = () => { el.dataset.dealt = "skipped"; };
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return release();
+    if (typeof el.animate !== "function") return release();
+    // Landing further down the page — a reload mid-scroll, a #link — means
+    // nobody is looking at the board. Put it out finished, not dealt.
+    if (el.getBoundingClientRect().bottom < 0) return release();
+
+    const html = document.documentElement;
+    let timer = 0;
+    let fired = false;
+    const go = () => { if (!fired) { fired = true; deal(el, word.current); } };
+    const check = () => {
+      if (!html.classList.contains("intro")) return go();
+      // 620ms: the intro's wave takes 550 to uncover the page and its veil
+      // another 250 to fade. Started at 260, the first plates were dealt
+      // under the grey veil — the best part of the motion, half-hidden.
+      if (html.classList.contains("intro-out") && !timer) timer = window.setTimeout(go, 620);
+    };
+    const mo = new MutationObserver(check);
+    mo.observe(html, { attributes: true, attributeFilter: ["class"] });
+    check();
+    return () => { mo.disconnect(); window.clearTimeout(timer); };
+  }, []);
 
   // Runs only while the greeting is on screen and only if motion is wanted —
   // the same two conditions the chrome effect is held to, for the same reason:
@@ -139,7 +252,7 @@ export function HalloSection() {
       </div>
 
       <div className="frame relative h-full flex flex-col">
-        <div className="hallo-word m-auto w-full">
+        <div ref={word} className="hallo-word m-auto w-full">
           <ChromeWord text="Hallo!" tone="hot" fit height="min(38svh, 40vw)" />
         </div>
         <p className="pb-8 text-[11px] font-medium uppercase tracking-[0.14em] leading-[1.5] text-fg-label">

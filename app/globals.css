@@ -1967,6 +1967,20 @@ html[data-foot] .visitor-card {
   z-index: 1;
 }
 
+/* The deal (HalloSection.tsx). Before it runs the word and the plates are held
+   out of sight, so the board does not flash up finished and then snap back to
+   the centre to be dealt. Only under .js-reveal — set before first paint, and
+   only when motion is wanted — so with no script or reduced motion nothing is
+   ever hidden. And a backstop: if the script that deals never arrives, the
+   board appears on its own after six seconds. A screen that waits on code to
+   show its pictures has to have a way of showing them without it. */
+.js-reveal .hallo-stage:not([data-dealt]) .hallo-plate,
+.js-reveal .hallo-stage:not([data-dealt]) .hallo-word {
+  opacity: 0;
+  animation: hallo-backstop 1ms linear 6s forwards;
+}
+@keyframes hallo-backstop { to { opacity: 1; } }
+
 @media (min-width: 48rem) {
   .hallo-scatter { padding: 0 2.5rem; }
   .hallo-plate { width: clamp(132px, 13vw, 184px); }

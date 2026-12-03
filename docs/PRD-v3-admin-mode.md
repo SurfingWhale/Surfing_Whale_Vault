@@ -2812,3 +2812,64 @@ one 10px value at `ShareButton.tsx:99`, already on `main`.
 The reference itself could not be opened from this session; the network
 refuses the host. A personal environment, `surfing-whale`, now allows it for
 the next session.
+
+## 47. The first screen is dealt, not shown — 2026-12-03
+
+Fauzy: *"abis loading kaya ada motion hello muncul… abis itu circular kaya
+bagi2 kartu cardnya muncul satu satu."* After the intro, the greeting should
+arrive, and then the photographs should come out one at a time, round it,
+like cards being dealt.
+
+Until now the board was there, finished, the moment the intro's wave cleared.
+The intro ends on motion and the page began on a still — which is a large part
+of why the site read as static from its first frame.
+
+### What happens
+
+1. The intro counts to 100, its wave uncovers the page, its veil fades.
+2. **Hallo!** arrives: from 84% scale and a 14px blur, over 700ms.
+3. The plates leave the word one at a time, 115ms apart, each from the word's
+   centre out to its pin. The path is a curve, not a line — halfway out each
+   plate is 55% of the way there and swung 38° round the word — and each
+   tilts on the way out and settles flat. They are dealt **in order round the
+   word**, clockwise from twelve o'clock, not in the order they sit in the
+   markup.
+
+All six are on the board within about 1.5 seconds of the page clearing.
+
+### Timing it to the intro
+
+The deal waits for `intro-out` on `<html>`, the intro's own signal that it is
+leaving, through a MutationObserver. The first version started 260ms after it,
+and the film showed the first plates being dealt under the intro's grey veil —
+the best part of the motion, half-hidden. The wave takes 550ms and the veil
+another 250, so it now starts at 620. On a load with no intro, seen already
+this session, it starts at once.
+
+### Held to the brand book
+
+"An entrance that delays reading" is on the Never list, so this is held to
+what keeps an entrance honest: the word, the only thing on that screen to
+read, arrives first; the page scrolls throughout; it runs once per load; it
+does not run under reduced motion, nor when the page is opened scrolled past
+the board.
+
+### The four ways an entrance hides pictures for good
+
+The plates are held out of sight before the deal, or the board would flash up
+finished and snap back to the centre. Anything hidden until code runs can stay
+hidden, so each way is checked in `verify-deal.mjs`:
+
+| Case | Result |
+| --- | --- |
+| A normal first visit | 6 of 6 observed in flight; all 6 land in place and opaque |
+| Reduced motion | No deal; the board is simply there |
+| No JavaScript | Nothing hidden — the hiding rule needs a class only script sets |
+| **The bundle never arrives** | Hidden at first (the inline head script has run), back after 6s via a CSS backstop: `0/4 → 4/4` |
+
+The last is the one that matters. Removing the backstop turns it into
+`0/4 → 0/4` and the check fails.
+
+`verify-intro` had stopped running in fresh containers: it imports `pngjs`,
+which — like `playwright` in §45 — was never declared. A scan of every import
+in `scripts/` found it was the last one. Declared, pinned at 7.0.0.
