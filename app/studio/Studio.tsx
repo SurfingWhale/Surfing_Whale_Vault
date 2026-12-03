@@ -10,6 +10,7 @@ import { SignIn } from "./SignIn";
 import { signOutOfFirebase } from "./firebase";
 import { Writer } from "./Writer";
 import { ProjectWriter } from "./ProjectWriter";
+import { CopyEditor } from "./CopyEditor";
 import { Notes } from "./Notes";
 import { Access } from "./Access";
 import { Photos } from "./Photos";
@@ -19,7 +20,7 @@ import { ROOMS, ROOM_ORDER, type Room } from "./ui";
 // arranged, a batch still uploading — stay mounted once opened, so stepping
 // out to approve a note does not throw the work away. Notes and Access hold
 // nothing of the owner's, so they load fresh each time they are opened.
-const KEPT: Room[] = ["write", "projects", "darkroom", "photos"];
+const KEPT: Room[] = ["write", "projects", "copy", "darkroom", "photos"];
 
 export function Studio({ start = "write" }: { start?: Room }) {
   const [unlocked, setUnlocked] = useState<boolean | null>(null);
@@ -133,6 +134,11 @@ export function Studio({ start = "write" }: { start?: Room }) {
           {kept("projects") && (
             <div hidden={room !== "projects"}>
               <ProjectWriter />
+            </div>
+          )}
+          {kept("copy") && (
+            <div hidden={room !== "copy"} className="pb-16">
+              <CopyEditor />
             </div>
           )}
           {kept("darkroom") && (

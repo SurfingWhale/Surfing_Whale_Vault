@@ -38,6 +38,7 @@ const PHOTOS = new Map();
 // /work/p/<slug> to run for real — insert, update by id, read by slug, list
 // published. `eq.` filters only; anything else is ignored.
 const PROJECTS = new Map();
+const COPY = new Map();
 let nextId = 1;
 const uuid = () => `00000000-0000-4000-8000-${String(nextId++).padStart(12, "0")}`;
 
@@ -69,6 +70,22 @@ createServer(async (req, res) => {
     // GET: published=true for the gallery, public_id=in.(...) for the studio.
     const rows = [...PHOTOS.values()];
     return send(200, req.url.includes("published=eq.true") ? rows.filter((r) => r.published) : rows);
+  }
+
+  // The copy table: key → value. Upsert on key, delete by key=in.(…).
+  if (req.url.startsWith("/rest/v1/surfingwhale_copy")) {
+    const url = new URL(req.url, "http://x");
+    if (req.method === "POST") {
+      for (const row of [].concat(JSON.parse(body || "[]"))) COPY.set(row.key, row.value);
+      return send(201, []);
+    }
+    if (req.method === "DELETE") {
+      const inn = url.searchParams.get("key") ?? "";
+      const keys = inn.startsWith("in.(") ? inn.slice(4, -1).split(",").map((k) => decodeURIComponent(k).replace(/^"|"$/g, "")) : [];
+      for (const k of keys) COPY.delete(k);
+      return send(200, []);
+    }
+    return send(200, [...COPY].map(([key, value]) => ({ key, value })));
   }
 
   if (req.url.startsWith("/rest/v1/surfingwhale_projects")) {

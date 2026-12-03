@@ -24,6 +24,7 @@ import { Reveal } from "./components/Reveal";
 import { listPosts } from "./lib/writing";
 import { listEssays } from "./lib/darkroom";
 import { listPublishedPhotos } from "./lib/photos";
+import { getCopy, paragraphs } from "./lib/copy";
 import { JsonLd, homeGraph } from "./lib/schema";
 
 const NAV_LINKS: NavLink[] = [
@@ -49,10 +50,12 @@ const NAV_LINKS: NavLink[] = [
 // which is the half of discoverability that does not depend on having
 // published yet.
 export default async function Home() {
-  const [posts, essays, photos] = await Promise.all([
+  const [posts, essays, photos, words] = await Promise.all([
     listPosts(),
     listEssays(),
     listPublishedPhotos(),
+    // The page's words, as set in /studio → Copy (defaults where unset).
+    getCopy(),
   ]);
   const navLinks = NAV_LINKS.filter((l) => {
     if (l.href === "/writing") return posts.length > 0;
@@ -99,30 +102,30 @@ export default async function Home() {
         <AccessProvider>
         <ProfileModeProvider>
           <HalloSection />
-          <HeroSection />
+          <HeroSection words={words} />
           <ProfileContent
             analystContent={
               <>
                 {/* The index first, then the cards. One is for deciding what to
                     read, the other is for looking at — and the cards were doing
                     both badly. */}
-                <DirectorySection />
+                <DirectorySection note={words["index.note"]} />
                 <ProjectSectionWrapper />
-                <ActivitySection />
-                <CVSection />
+                <ActivitySection note={words["activity.note"]} />
+                <CVSection body={words["about.body"]} />
               </>
             }
-            captureContent={<PhotographySection hasDarkroom={essays.length > 0} photos={photos} />}
+            captureContent={<PhotographySection hasDarkroom={essays.length > 0} photos={photos} body={paragraphs(words["photography.body"])} />}
           />
         </ProfileModeProvider>
         {/* After the work and the photographs, before the visitor is asked to
             say anything: what the rest of the page is for. */}
-        <TestamentSection />
+        <TestamentSection note={words["testament.note"]} pull={words["testament.pull"]} />
         {/* Inside the provider now. Contact asks the gate whether this reader
             is approved before it will open WhatsApp, so it has to be able to
             see it — and the gate is the thing that explains the wait. */}
-        <GuestNotesSection />
-        <ContactSection />
+        <GuestNotesSection note={words["guest.note"]} />
+        <ContactSection note={words["contact.note"]} />
         </AccessProvider>
       </div>
 

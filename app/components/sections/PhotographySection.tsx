@@ -27,12 +27,23 @@ type Filter = "all" | PhotoCategory;
  * so a deployment without the table, or before the first photograph has been
  * published, shows the frames it always showed rather than an empty section.
  */
+const ORIGINAL = [
+  "I might snap myself in a mirror, someone laughing, a random moment, a friend’s expression. It is simply a photograph ✌️ Perhaps no one cares. Perhaps tomorrow even I won’t like it.",
+  "Yet decades later someone might look at that very same frame and find something I missed the moment I pressed the shutter.",
+  "Perhaps that is why Vivian Maier sits so close to the heart — not because she was a “great photographer,” but simply because she kept on taking pictures.",
+  "There is more to capture, more to carry, and more of life to move through — all while knowing we can never truly control what an image means, or how long it endures.",
+  "To my old soul, and to my faithful vintage Fujifilm: thank you. 📸",
+];
+
 export function PhotographySection({
   hasDarkroom = false,
   photos,
+  body,
 }: {
   hasDarkroom?: boolean;
   photos?: Photo[];
+  /** His paragraphs from /studio → Copy; the original ones otherwise. */
+  body?: string[];
 }) {
   const photographs = photos?.length ? photos : fallback;
   const [filter, setFilter] = useState<Filter>("all");
@@ -53,11 +64,10 @@ export function PhotographySection({
     <section data-spot id="photography" className="w-full py-24 border-t border-border section-rule">
       <div data-reveal className="frame frame-split">
         <div className="mb-16 space-y-5 text-[13px] leading-[2] text-fg-body max-w-[560px]">
-          <InkText text="I might snap myself in a mirror, someone laughing, a random moment, a friend’s expression. It is simply a photograph ✌️ Perhaps no one cares. Perhaps tomorrow even I won’t like it." />
-          <InkText text="Yet decades later someone might look at that very same frame and find something I missed the moment I pressed the shutter." />
-          <InkText text="Perhaps that is why Vivian Maier sits so close to the heart — not because she was a “great photographer,” but simply because she kept on taking pictures." />
-          <InkText text="There is more to capture, more to carry, and more of life to move through — all while knowing we can never truly control what an image means, or how long it endures." />
-          <InkText className="text-fg" text="To my old soul, and to my faithful vintage Fujifilm: thank you. 📸" />
+          {(body?.length ? body : ORIGINAL).map((t, i, all) => (
+            // The last paragraph is the sign-off, set in full ink.
+            <InkText key={i} text={t} className={i === all.length - 1 ? "text-fg" : ""} />
+          ))}
         </div>
 
         {/* The rail carries a record as well as the label: the turntable stays

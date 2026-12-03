@@ -32,7 +32,7 @@ function toRow(c: ShelfCard, group: string): WorkRow {
   };
 }
 
-export async function DirectorySection() {
+export async function DirectorySection({ note = "Everything with a page of its own." }: { note?: string }) {
   const rows = byTrack(await getShelf()).flatMap((g) => g.cards.map((c) => toRow(c, g.label)));
   return (
     <section
@@ -45,7 +45,7 @@ export async function DirectorySection() {
           does, and the label stays for screen readers only. */}
       <div className="min-[66rem]:sr-only">
         <div data-reveal className="frame">
-          <SectionLabel note="Everything with a page of its own.">Index</SectionLabel>
+          <SectionLabel note={note}>Index</SectionLabel>
         </div>
       </div>
       {/* Edge to edge, not boxed in the column: the work is the backdrop, and

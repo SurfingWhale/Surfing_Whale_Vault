@@ -182,3 +182,21 @@ create trigger surfingwhale_projects_touch
 
 alter table public.surfingwhale_projects enable row level security;
 revoke all on public.surfingwhale_projects from anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Copy: the home page's words, edited in /studio → Copy (app/lib/copy.ts).
+-- One row per field he has changed; a field with no row shows its default,
+-- which is the wording that was in the code. Clearing a field deletes its row.
+create table if not exists public.surfingwhale_copy (
+  key         text primary key check (key <> ''),
+  value       text not null default '',
+  updated_at  timestamptz not null default now()
+);
+
+drop trigger if exists surfingwhale_copy_touch on public.surfingwhale_copy;
+create trigger surfingwhale_copy_touch
+  before update on public.surfingwhale_copy
+  for each row execute function public.surfingwhale_touch();
+
+alter table public.surfingwhale_copy enable row level security;
+revoke all on public.surfingwhale_copy from anon, authenticated;

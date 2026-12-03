@@ -2979,3 +2979,30 @@ Which project the deployment's SUPABASE_URL points at has to come from him.
 **Tests.** verify-shelf (new; proved against the shelf always falling back
 and against every card landing on one shelf). verify-headlines' sentence
 check moved to a headline whose words are still fixed in code.
+
+## 51. The home page's words are his — 2026-12-03
+
+**Asked.** "Continue" — the next step offered after §50: the first screen,
+the section headlines and About were still sentences I wrote, typed into
+component files.
+
+**Now.** /studio → Copy (app/studio/CopyEditor.tsx) lists every line of the
+home page that lived in code (app/lib/copy.ts, 20 fields in four groups):
+both modes of the first screen (kicker, tagline, plate label, caption, how
+you work, link text), the section headlines, About, the testament quote and
+the photography text (a blank line starts a paragraph). Each field starts as
+the current wording; changed fields offer "Back to the original". Only what
+differs from the default is stored, in `surfingwhale_copy`; the page reads it
+once in app/page.tsx and passes it down. If the table is missing or the
+database is down, every field is its default. Saving refuses anything that
+looks like a key (scrub.ts), naming the field.
+
+**Found on the way.** The live /api/keepalive answers ok, so the deployment's
+database is up and has the posts table — and it is neither of the two
+Supabase projects visible to the connected Supabase account (both empty).
+The two SQL files have to be run in whichever project SUPABASE_URL names.
+
+**Tests.** verify-copy (new): untouched page reads as before; edits in the
+studio reach the page; a blank line splits paragraphs; "Back to the original"
+restores it; a key is refused. Proved against page.tsx not passing the copy
+and against saveCopy never deleting.

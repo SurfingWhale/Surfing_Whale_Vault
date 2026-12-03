@@ -23,11 +23,11 @@ const KAGGLE_NOTEBOOKS = "https://www.kaggle.com/muhammadfauzy43/code";
 const link =
   "font-medium text-fg underline decoration-border-strong underline-offset-[3px] hover:decoration-[var(--accent-soft)] transition-colors duration-200";
 
-export function ActivitySection() {
+export function ActivitySection({ note = "Published notebooks." }: { note?: string }) {
   return (
     <section data-spot data-weight="minor" id="activity" className="w-full py-24 border-t border-border section-rule">
       <div data-reveal className="frame frame-split">
-        <SectionLabel note="Published notebooks.">Activity</SectionLabel>
+        <SectionLabel note={note}>Activity</SectionLabel>
 
         <RowList>
           <Row label="Kaggle">

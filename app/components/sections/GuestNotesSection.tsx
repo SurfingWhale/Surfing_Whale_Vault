@@ -51,7 +51,7 @@ const SOLID =
   "hover:opacity-90 active:scale-[0.99] transition-[opacity,transform] duration-200 " +
   "disabled:opacity-50 disabled:cursor-not-allowed";
 
-export function GuestNotesSection() {
+export function GuestNotesSection({ note = "Anyone can write in here — a hello, a question, a correction. Notes show up below once I have read them." }: { note?: string }) {
   const [notes, setNotes] = useState<GuestNote[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
@@ -133,7 +133,7 @@ export function GuestNotesSection() {
   return (
     <section data-spot id="guest-notes" className="w-full py-24 border-t border-border section-rule">
       <div data-reveal className="frame frame-split">
-        <SectionLabel note="Anyone can write in here — a hello, a question, a correction. Notes show up below once I have read them.">
+        <SectionLabel note={note}>
           Guest notes
         </SectionLabel>
 

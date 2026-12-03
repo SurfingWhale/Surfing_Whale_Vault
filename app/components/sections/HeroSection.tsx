@@ -106,9 +106,24 @@ const FACTS: Record<string, [string, string][]> = {
   ],
 };
 
-export function HeroSection() {
+export function HeroSection({ words = {} }: { words?: Record<string, string> }) {
   const { mode } = useProfileMode();
-  const copy = COPY[mode];
+  // His wording from /studio → Copy where he has set it (app/lib/copy.ts);
+  // the pictures, alt text and links stay as they are here.
+  const say = (field: string, fallback: string) => words[`hero.${mode}.${field}`] || fallback;
+  const base = COPY[mode];
+  const copy = {
+    ...base,
+    tagline: say("tagline", base.tagline),
+    bio: say("bio", base.bio),
+    frame: {
+      ...base.frame,
+      caption: say("caption", base.frame.caption),
+      cta: say("cta", base.frame.cta),
+      plate: say("plate", base.frame.plate),
+    },
+  };
+  const kicker = say("kicker", MODE_KICKER[mode]);
 
   return (
     <section data-spot id="hero" className="w-full">
@@ -161,7 +176,7 @@ export function HeroSection() {
           <div className="hero-card-body">
             <div className="hero-card-id">
               <h1 className="hero-card-name">Muhammad Fauzy</h1>
-              <p className="hero-card-kicker">{MODE_KICKER[mode]}</p>
+              <p className="hero-card-kicker">{kicker}</p>
             </div>
 
             <div className="hero-card-say">

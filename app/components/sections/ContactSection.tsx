@@ -12,7 +12,7 @@ import { useAccess } from "@/app/components/AccessGate";
 // /api/contact/wa, which answers only an approved reader.
 const EMAIL = "fauzymuhamad43@gmail.com";
 
-export function ContactSection() {
+export function ContactSection({ note = "If something here is useful, wrong, or worth arguing about — say so. I answer everything." }: { note?: string }) {
     const { unlocked, requireAccess } = useAccess();
     const [form, setForm] = useState({ name: "", message: "" });
     const [sent, setSent] = useState(false);
@@ -106,7 +106,7 @@ export function ContactSection() {
                 a lie sitting on the page.
                 What is true is steadier: this is where the data and the
                 photographs live, and the invitation is to talk about them. */}
-            <SectionLabel note="If something here is useful, wrong, or worth arguing about — say so. I answer everything.">
+            <SectionLabel note={note}>
                 Get in touch
             </SectionLabel>
 

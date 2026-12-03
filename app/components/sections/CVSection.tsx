@@ -8,7 +8,7 @@ import { InkText } from "@/app/components/InkText";
 
 const CV_LINK = "https://drive.google.com/file/d/123vUTdVxQ9LwOFwezuILq5FezI2nUvFR/view";
 
-    export function CVSection() {
+    export function CVSection({ body = "Accounting first, then data. That order matters: I learned to care whether a number reconciles before I learned to plot one. Most of what is here started because something looked off and I wanted to know why." }: { body?: string }) {
     const { requireAccess } = useAccess();
 
     // The open happens after the gate's async POST, so it is no longer inside
@@ -31,7 +31,7 @@ const CV_LINK = "https://drive.google.com/file/d/123vUTdVxQ9LwOFwezuILq5FezI2nUv
 
             <InkText
               className="text-[13px] leading-[2] text-fg-body max-w-[560px]"
-              text="Accounting first, then data. That order matters: I learned to care whether a number reconciles before I learned to plot one. Most of what is here started because something looked off and I wanted to know why."
+              text={body}
             />
 
             <div className="flex gap-5 mt-8 text-[13px]">

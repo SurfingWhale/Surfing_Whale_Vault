@@ -12,7 +12,8 @@ export type Table =
   | "surfingwhale_essays"
   | "surfingwhale_posts"
   | "surfingwhale_photos"
-  | "surfingwhale_projects";
+  | "surfingwhale_projects"
+  | "surfingwhale_copy";
 
 export const table = (name: Table) => supabaseAdmin().from(name);
 

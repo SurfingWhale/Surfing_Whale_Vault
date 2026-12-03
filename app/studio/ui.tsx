@@ -9,9 +9,9 @@
 import { useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 // ── rooms ──────────────────────────────────────────────────────────────────
-export type Room = "write" | "projects" | "darkroom" | "photos" | "notes" | "access";
+export type Room = "write" | "projects" | "copy" | "darkroom" | "photos" | "notes" | "access";
 
-export const ROOM_ORDER: Room[] = ["write", "projects", "darkroom", "photos", "notes", "access"];
+export const ROOM_ORDER: Room[] = ["write", "projects", "copy", "darkroom", "photos", "notes", "access"];
 
 // The nav names a room; the line under its title says what it is for and
 // where its work ends up, which is the question a name alone cannot answer.
@@ -23,6 +23,10 @@ export const ROOMS: Record<Room, { label: string; lede: string }> = {
   projects: {
     label: "Projects",
     lede: "Case studies for /work and the home page directory. Drafts stay private until you publish.",
+  },
+  copy: {
+    label: "Copy",
+    lede: "The home page's words — the first screen, the section headlines, About. Your wording replaces the original; clear a field to bring it back.",
   },
   darkroom: {
     label: "Darkroom",
