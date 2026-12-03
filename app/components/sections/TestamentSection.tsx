@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { SectionLabel } from "@/app/components/SectionLabel";
 import { TESTAMENT } from "@/app/data/testament";
+import { InkText } from "@/app/components/InkText";
 
 export function TestamentSection() {
   return (
@@ -15,7 +16,7 @@ export function TestamentSection() {
         {/* The same size and measure as the hero's sentence: the other place
             on the page where one line is asked to carry the whole thing. */}
         <blockquote className="text-[clamp(19px,2.1vw,26px)] leading-[1.45] tracking-[-0.011em] text-fg max-w-[19ch] sm:max-w-[23ch]">
-          {TESTAMENT.pull}
+          <InkText as="span" text={TESTAMENT.pull} />
         </blockquote>
 
         <p className="text-[13px] leading-[2] mt-8">

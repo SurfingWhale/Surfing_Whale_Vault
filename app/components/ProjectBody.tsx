@@ -8,6 +8,7 @@
 import type { Block } from "@/app/lib/writing";
 import { EmbedFrame } from "@/app/components/EmbedFrame";
 import { ReadBlock, ReadSection } from "@/app/components/Read";
+import { InkText } from "@/app/components/InkText";
 
 type Run = Block | { list: "bullet" | "number"; items: Block[] };
 
@@ -91,7 +92,11 @@ function Piece({ run }: { run: Run }) {
     case "subheading":
       return <h3 className="font-medium text-fg mt-8 mb-2">{block.text}</h3>;
     case "quote":
-      return <blockquote className="border-l-2 border-border-strong pl-5 my-6 not-italic">{block.text}</blockquote>;
+      return (
+        <blockquote className="border-l-2 border-border-strong pl-5 my-6 not-italic">
+          <InkText as="span" text={block.text} />
+        </blockquote>
+      );
     case "code":
       return (
         <pre className="my-6 p-4 rounded-lg bg-bg-subtle border border-border overflow-x-auto">
@@ -132,7 +137,7 @@ function Piece({ run }: { run: Run }) {
       // split() makes every heading a section. Kept so the switch is total.
       return <h2 className="read-title mt-10 mb-3">{block.text}</h2>;
     default:
-      return <p>{block.text}</p>;
+      return <InkText text={block.text} />;
   }
 }
 

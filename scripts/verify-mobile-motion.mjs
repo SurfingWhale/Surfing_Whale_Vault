@@ -19,11 +19,16 @@
 //      counter says where you are
 //   J  the → button does the same without a swipe
 //   K  on a desktop the folders are still a grid, side by side
+//   L  prose inks in as it rises: the words of a paragraph low on the screen
+//      are faint, the same words higher up are full ink, and the sentence
+//      still reads as written (copy, search, screen readers)
+//   M  with reduced motion every word is full ink wherever it is
 //
 // Proved against the bug: with CaseFolder no longer observing the folder
 // (io.observe removed), A fails; with the plate's height back at 46svh, D fails; with
 // the scroll-driven animation removed, E fails; with the rail's phone
-// classes taken out (folders stacked again), H, I and J fail.
+// classes taken out (folders stacked again), H, I and J fail; with the ink
+// animation removed, L fails.
 import { chromium } from 'playwright';
 
 const PORT = process.argv[2] || '3477';
@@ -143,6 +148,33 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
   await p.waitForTimeout(1200);
   const s2 = await state();
   check('J  → brings the third to the front', s2.front === 2 && /^03 \//.test(s2.count ?? ''), JSON.stringify(s2));
+  console.log('-- L. ink --');
+  const ink = async (offset) => {
+    await p.evaluate((o) => {
+      const e = document.querySelector('#CV .ink');
+      scrollTo(0, e.getBoundingClientRect().top + scrollY - o);
+    }, offset);
+    await p.waitForTimeout(500);
+    return p.evaluate(() => {
+      const e = document.querySelector('#CV .ink');
+      const ws = [...e.querySelectorAll('.ink-word')];
+      const op = (w) => Number(getComputedStyle(w).opacity);
+      return { last: op(ws[ws.length - 1]), text: e.textContent };
+    });
+  };
+  const low = await ink(790);
+  const high = await ink(200);
+  check('L  low on the screen the last word is faint', low.last < 0.6, String(low.last));
+  check('L  higher up it is full ink', high.last > 0.95, String(high.last));
+  // The one thing only the scroll-linked version does — the one-shot
+  // fallback also starts faint and ends inked, so faint-then-full alone
+  // cannot tell them apart. Scrolled back, a scrubbed word un-inks.
+  const back = await ink(790);
+  check('L  scrolled back down, it un-inks — it follows the scroll', back.last < 0.6, String(back.last));
+  check('L  the sentence reads as written',
+    high.text === 'Accounting first, then data. That order matters: I learned to care whether a number reconciles before I learned to plot one. Most of what is here started because something looked off and I wanted to know why.',
+    high.text);
+
   const over2 = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   check('   the deck does not make the page scroll sideways', over2 <= 0, `${over2}px`);
   await ctx.close();
@@ -177,6 +209,14 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
   const a = await at(Math.max(0, top - 700));
   const c = await at(top + 100);
   check('F  the plate is still', a === c, `${a} vs ${c}`);
+  await p.evaluate(() => {
+    const e = document.querySelector('#CV .ink');
+    scrollTo(0, e.getBoundingClientRect().top + scrollY - 790);
+  });
+  await p.waitForTimeout(500);
+  const faint = await p.evaluate(() =>
+    Math.min(...[...document.querySelectorAll('#CV .ink-word')].map((w) => Number(getComputedStyle(w).opacity))));
+  check('M  every word is full ink, even low on the screen', faint > 0.99, String(faint));
   await ctx.close();
 }
 

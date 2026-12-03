@@ -9,6 +9,7 @@ import { VinylPlayer } from "@/app/components/VinylPlayer";
 const inline =
   "font-medium text-fg underline decoration-border-strong underline-offset-[3px] hover:decoration-[var(--accent-soft)] transition-colors duration-200";
 import { PhotoViewer } from "@/app/components/PhotoViewer";
+import { InkText } from "@/app/components/InkText";
 
 const LABEL: Record<PhotoCategory, string> = {
   portraits: "Portraits",
@@ -52,28 +53,11 @@ export function PhotographySection({
     <section data-spot id="photography" className="w-full py-24 border-t border-border section-rule">
       <div data-reveal className="frame frame-split">
         <div className="mb-16 space-y-5 text-[13px] leading-[2] text-fg-body max-w-[560px]">
-          <p>
-            I might snap myself in a mirror, someone laughing, a random moment,
-            a friend&apos;s expression. It is simply a photograph ✌️ Perhaps no
-            one cares. Perhaps tomorrow even I won&apos;t like it.
-          </p>
-          <p>
-            Yet decades later someone might look at that very same frame and
-            find something I missed the moment I pressed the shutter.
-          </p>
-          <p>
-            Perhaps that is why Vivian Maier sits so close to the heart — not
-            because she was a &ldquo;great photographer,&rdquo; but simply
-            because she kept on taking pictures.
-          </p>
-          <p>
-            There is more to capture, more to carry, and more of life to move
-            through — all while knowing we can never truly control what an image
-            means, or how long it endures.
-          </p>
-          <p className="text-fg">
-            To my old soul, and to my faithful vintage Fujifilm: thank you. 📸
-          </p>
+          <InkText text="I might snap myself in a mirror, someone laughing, a random moment, a friend’s expression. It is simply a photograph ✌️ Perhaps no one cares. Perhaps tomorrow even I won’t like it." />
+          <InkText text="Yet decades later someone might look at that very same frame and find something I missed the moment I pressed the shutter." />
+          <InkText text="Perhaps that is why Vivian Maier sits so close to the heart — not because she was a “great photographer,” but simply because she kept on taking pictures." />
+          <InkText text="There is more to capture, more to carry, and more of life to move through — all while knowing we can never truly control what an image means, or how long it endures." />
+          <InkText className="text-fg" text="To my old soul, and to my faithful vintage Fujifilm: thank you. 📸" />
         </div>
 
         {/* The rail carries a record as well as the label: the turntable stays

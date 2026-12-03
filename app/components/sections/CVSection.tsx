@@ -4,6 +4,7 @@
 
 import { useAccess } from "@/app/components/AccessGate";
 import { SectionLabel } from "@/app/components/SectionLabel";
+import { InkText } from "@/app/components/InkText";
 
 const CV_LINK = "https://drive.google.com/file/d/123vUTdVxQ9LwOFwezuILq5FezI2nUvFR/view";
 
@@ -28,12 +29,10 @@ const CV_LINK = "https://drive.google.com/file/d/123vUTdVxQ9LwOFwezuILq5FezI2nUv
         <div data-reveal className="frame frame-split">
             <SectionLabel>About</SectionLabel>
 
-            <p className="text-[13px] leading-[2] text-fg-body max-w-[560px]">
-            Accounting first, then data. That order matters: I learned to care
-            whether a number reconciles before I learned to plot one. Most of
-            what is here started because something looked off and I wanted to
-            know why.
-            </p>
+            <InkText
+              className="text-[13px] leading-[2] text-fg-body max-w-[560px]"
+              text="Accounting first, then data. That order matters: I learned to care whether a number reconciles before I learned to plot one. Most of what is here started because something looked off and I wanted to know why."
+            />
 
             <div className="flex gap-5 mt-8 text-[13px]">
             <button

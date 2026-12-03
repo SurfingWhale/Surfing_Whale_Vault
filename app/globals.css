@@ -602,11 +602,55 @@ body:has(.photo-row) {
   transform: none;
 }
 
+/* ---- Ink ---------------------------------------------------------------
+   Prose that darkens word by word as it rises up the screen (InkText.tsx).
+   The block itself never fades — the words carry the motion. */
+.js-reveal [data-reveal="ink"] {
+  opacity: 1;
+  transform: none;
+}
+.ink-word { display: inline-block; }
+
+/* Fallback: no scroll timeline. A one-shot ink-in when the paragraph is
+   reached, the words following each other across the line. */
+.js-reveal [data-reveal="ink"] .ink-word {
+  opacity: 0.16;
+  filter: blur(2px);
+  transition: opacity 600ms var(--ease-out), filter 600ms var(--ease-out);
+  transition-delay: calc(var(--k, 0) * 14ms);
+}
+.js-reveal [data-reveal="ink"].is-revealed .ink-word {
+  opacity: 1;
+  filter: none;
+}
+
+/* The real thing: each word's ink is its own position on the screen. A word
+   entering at the bottom is a ghost; by the time it is two-fifths of the way
+   up it is full ink. Lines ink in order because they reach that point in
+   order; scrolling back un-inks them. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .js-reveal [data-reveal="ink"] .ink-word {
+      transition: none;
+      animation: ink linear both;
+      animation-timeline: view();
+      animation-range: cover 4% cover 34%;
+    }
+  }
+}
+@keyframes ink {
+  from { opacity: 0.16; filter: blur(2.5px); transform: translateY(0.22em); }
+  to   { opacity: 1;    filter: none;        transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .js-reveal [data-reveal] {
+  .js-reveal [data-reveal],
+  .js-reveal [data-reveal="ink"] .ink-word {
     opacity: 1;
     transform: none;
+    filter: none;
     transition: none;
+    animation: none;
   }
 }
 

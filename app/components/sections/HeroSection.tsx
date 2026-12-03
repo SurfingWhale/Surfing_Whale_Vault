@@ -25,6 +25,7 @@
 import { AvatarPicker, ModeSwitch } from "@/app/components/AvatarPicker";
 import { useProfileMode, MODE_KICKER } from "@/app/components/ProfileMode";
 import { DecodeText } from "@/app/components/DecodeText";
+import { InkText } from "@/app/components/InkText";
 
 // These are observations about how the work actually goes, drawn from a
 // read-back of how I talk about it rather than from a CV line. They used to
@@ -208,9 +209,11 @@ export function HeroSection() {
           picture now the first thing on the page, keeping it was printing it
           twice. */}
       <div data-reveal className="frame frame-split frame-flush pb-24 min-[66rem]:pb-16 pt-12 min-[66rem]:pt-16">
-        <p className="text-[15px] leading-[1.7] text-fg max-w-[46ch]">
-          {copy.frame.caption}
-        </p>
+        <InkText
+          key={`caption-${mode}`}
+          text={copy.frame.caption}
+          className="text-[15px] leading-[1.7] text-fg max-w-[46ch]"
+        />
 
         <DecodeText
           key={`bio-${mode}`}
