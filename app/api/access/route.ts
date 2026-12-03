@@ -14,7 +14,7 @@ const REASONS: AccessReason[] = ["CV", "Project"];
 
 /**
  * Health check — reports whether the Notion target is configured, without
- * exposing it. Mirrors the status GET on /api/sync-images.
+ * exposing it. Same shape as the other status GETs.
  */
 export async function GET(): Promise<NextResponse> {
   const res = NextResponse.json({

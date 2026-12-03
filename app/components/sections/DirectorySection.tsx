@@ -1,5 +1,5 @@
 // app/components/sections/DirectorySection.tsx
-// Server Component — the rows are a fixed list, so nothing is fetched here.
+// Server Component — the hand-written rows below, plus the projects written in /studio.
 //
 // An index of the written-up work, above the cards rather than instead of
 // them. The cards are the display: they fan, they hold three sheets each, they
@@ -11,7 +11,7 @@
 import { type WorkRow } from "@/app/components/WorkIndex";
 import { WorkStage } from "@/app/components/WorkStage";
 import { SectionLabel } from "@/app/components/SectionLabel";
-import { getProjects, type NotionProject } from "@/app/lib/notion";
+import { listProjects, type ProjectMeta } from "@/app/lib/projects";
 
 // Grouped by the kind of claim the work makes, not by date. "Spatial" and
 // "Built" are two different things to be able to do, and a reader deciding
@@ -98,42 +98,46 @@ const ROWS: WorkRow[] = [
 ];
 
 /**
- * A Notion row, as a directory row.
+ * A project written in /studio → Projects, as a directory row.
  *
- * WHY THIS EXISTS. The rows above are typed into this file, so the most
- * visible list on the site — the dark stage on / — could only be changed by
- * editing TypeScript. A project added in Notion got its own page and a card
- * further down, and never reached the one place a visitor actually looks.
- * Adding a project should not need a code change, so every row that passes
- * the publishing gate now appears here too, after the hand-written ones.
- *
- * getProjects already applies the full gate (PUBLISHING-RULES §3) and drops
- * superseded rows, so nothing appears twice and nothing restricted appears at
- * all. If Notion is unreachable it returns [], and the stage shows exactly the
- * hand-written rows it showed before — fail-closed.
+ * The rows above are typed into this file; these are not, so a new study
+ * reaches the one list a visitor actually looks at without a code change. It
+ * sits in the group chosen for it in the studio, after the hand-written rows
+ * of that group. If the database is down or paused, listProjects returns []
+ * and the stage shows exactly the hand-written rows — fail-closed.
  */
-function fromNotion(p: NotionProject): WorkRow {
-  // The stage sets names at display size and wants them on one line, so the
-  // short name is the title up to its first dash or colon: "Padel Bintaro —
-  // Isochrone & Gap Analysis" stands as "Padel Bintaro". The full title still
-  // runs on the project's own page.
-  const short = p.title.split(/\s[—–-]\s|:\s/)[0].trim();
-  const real = p.image && !p.image.includes("placeholder") ? p.image : undefined;
+function fromProject(p: ProjectMeta): WorkRow {
+  // The stage sets names at display size on one line. Without a short name
+  // the title is cut at its first dash or colon, and dropped if still long.
+  const short = (p.short || p.title.split(/\s[—–-]\s|:\s/)[0]).trim();
   return {
     href: `/work/p/${p.slug}`,
     title: p.title,
     short: short.length <= 24 ? short : undefined,
     year: p.date ? p.date.slice(2, 4) : "",
-    method: p.type || "From the notebook",
-    group: "More",
-    image: real,
-    backdrop: real,
-    alt: real ? p.title : undefined,
+    method: p.method || p.kicker || "Case study",
+    group: p.section,
+    image: p.cover || undefined,
+    backdrop: p.cover || undefined,
+    alt: p.cover ? p.title : undefined,
   };
 }
 
+/** Each written project goes in after the last hand-written row of its group,
+ *  or at the end when its group has none yet. Groups keep their order. */
+function merge(rows: WorkRow[], extra: WorkRow[]): WorkRow[] {
+  const out = [...rows];
+  for (const row of extra) {
+    let at = -1;
+    out.forEach((r, i) => { if (r.group === row.group) at = i; });
+    if (at < 0) out.push(row);
+    else out.splice(at + 1, 0, row);
+  }
+  return out;
+}
+
 export async function DirectorySection() {
-  const rows = [...ROWS, ...(await getProjects().catch(() => [])).map(fromNotion)];
+  const rows = merge(ROWS, (await listProjects()).map(fromProject));
   return (
     <section
       data-spot

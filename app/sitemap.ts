@@ -10,6 +10,7 @@
 import type { MetadataRoute } from "next";
 import { listPosts } from "./lib/writing";
 import { listEssays } from "./lib/darkroom";
+import { listProjects } from "./lib/projects";
 import { SITE } from "./lib/site";
 
 // An hour. The lists come from Supabase, and a sitemap rebuilt on every
@@ -44,7 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Published only — both listers filter drafts, and a draft's URL 404s.
   // Failures inside them return [], so a database that is down costs the
   // essays and the posts rather than the whole sitemap.
-  const [posts, essays] = await Promise.all([listPosts(), listEssays()]);
+  const [posts, essays, projects] = await Promise.all([listPosts(), listEssays(), listProjects()]);
 
   return [
     ...STATIC.map((s) => ({
@@ -52,6 +53,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: "weekly" as const,
       priority: s.priority,
+    })),
+    ...projects.map((p) => ({
+      url: `${SITE}/work/p/${p.slug}`,
+      lastModified: on(p.date),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
     })),
     ...essays.map((e) => ({
       url: `${SITE}/photo/${e.slug}`,

@@ -1,6 +1,6 @@
 // Run: node scripts/verify-superseded.mjs [port-of-a-running-build]
 //
-// SUPERSEDED in app/lib/notion.ts is the list of Notion rows that now have a
+// SUPERSEDED in app/lib/projects.ts is the list of Notion rows that now have a
 // written-up page on this site. Getting an entry wrong fails SILENTLY and in
 // the worst direction: a key with a typo matches no row, the row keeps
 // publishing, and the duplicate everybody was trying to remove is still there
@@ -41,9 +41,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = process.argv[2];
 
 const LOCK = JSON.parse(readFileSync(join(ROOT, 'scripts/superseded.lock.json'), 'utf8'));
-const src = readFileSync(join(ROOT, 'app/lib/notion.ts'), 'utf8');
+const src = readFileSync(join(ROOT, 'app/lib/projects.ts'), 'utf8');
 const block = src.match(/export const SUPERSEDED[^=]*=\s*\{([\s\S]*?)\n\s*\};/);
-if (!block) { console.error('SUPERSEDED not found in app/lib/notion.ts'); process.exit(2); }
+if (!block) { console.error('SUPERSEDED not found in app/lib/projects.ts'); process.exit(2); }
 const MAP = Object.fromEntries(
   [...block[1].matchAll(/["']?([a-z0-9-]+)["']?\s*:\s*\n?\s*"([^"]+)"/g)].map((m) => [m[1], m[2]])
 );
@@ -51,7 +51,7 @@ const keys = Object.keys(MAP);
 if (!keys.length) { console.error('SUPERSEDED parsed empty'); process.exit(2); }
 
 // The site's own slugify, copied rather than imported: this file is plain node
-// and app/lib/notion.ts is TypeScript. It is used to re-derive each locked
+// and app/lib/projects.ts is TypeScript. It is used to re-derive each locked
 // row's slug from its title, so a lock whose two halves disagree is caught
 // here too rather than trusted.
 const slugify = (t) =>

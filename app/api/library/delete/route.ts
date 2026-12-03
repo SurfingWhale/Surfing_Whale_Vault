@@ -18,6 +18,7 @@ import { SetupError } from "@/app/lib/db";
 import { forgetPhoto } from "@/app/lib/photos";
 import { essaysUsing } from "@/app/lib/darkroom";
 import { postsUsing } from "@/app/lib/writing";
+import { projectsUsing } from "@/app/lib/projects";
 
 const reasonOf = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
@@ -37,6 +38,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     using = [
       ...(await essaysUsing(publicId)),
       ...(await postsUsing(publicUrlOf(publicId))),
+      ...(await projectsUsing(publicUrlOf(publicId))),
     ];
   } catch (err) {
     const reason = reasonOf(err);

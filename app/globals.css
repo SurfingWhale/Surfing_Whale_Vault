@@ -817,6 +817,35 @@ body:has(.photo-row) {
      itself must never scroll sideways. */
   .doc .doc-table { overflow-x: auto; }
 
+  /* The same table, for a case study written in the studio (ProjectBody).
+     Alignment comes from the cell, so a column of figures can sit right. */
+  .case-table { overflow-x: auto; }
+  .case-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    line-height: 1.7;
+    font-variant-numeric: tabular-nums;
+  }
+  .case-table thead th {
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg-label);
+    padding: 0 0.9em 0.5em 0;
+    border-bottom: 1px solid var(--border-strong);
+    white-space: nowrap;
+  }
+  .case-table tbody td {
+    padding: 0.55em 0.9em 0.55em 0;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--fg-body);
+  }
+  .case-table tbody td:first-child { color: var(--fg); }
+  .case-table th:last-child, .case-table td:last-child { padding-right: 0; }
+
   /* Figures inside a document run full measure and keep a hairline, so a
      white-background chart does not bleed into white paper. */
   .doc figure { margin: 1.5em 0; }

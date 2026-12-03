@@ -50,7 +50,7 @@
 //   check has rows for them.
 //
 //   The row itself, now that its story is here. It is listed in SUPERSEDED in
-//   app/lib/notion.ts, so it no longer publishes as a card or at its own URL.
+//   app/lib/projects.ts, so it no longer publishes as a card or at its own URL.
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CaseHeader } from "@/app/components/CaseHeader";
@@ -58,7 +58,6 @@ import { SalesPalReelPlayer } from "@/app/components/SalesPalReelPlayer";
 import { JsonLd, articleGraph, breadcrumbs } from "@/app/lib/schema";
 import { SITE } from "@/app/lib/site";
 import { ShareRow } from "@/app/components/ShareRow";
-import { ProjectNotes } from "@/app/components/ProjectNotes";
 import { ReadBlock, ReadNav, ReadPage, ReadSection } from "@/app/components/Read";
 
 const TITLE = "The CRM opens with a form. This one opens with today.";
@@ -743,12 +742,6 @@ export default function SalesPalPage() {
             — same instinct, a map instead of a pipeline.
           </p>
         </ReadSection>
-
-        {/* The Notion row this page replaced, read through the gate.
-
-            Renders nothing when nothing is cleared to show. */}
-
-        <ProjectNotes path="/work/salespal" number="11" />
 
 
         <ShareRow url={`${SITE}/work/salespal`} title={TITLE} />

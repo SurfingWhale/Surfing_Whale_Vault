@@ -18,15 +18,26 @@ export type BlockKind =
   | "number"
   | "code"
   | "divider"
-  | "image";
+  | "image"
+  // Projects only (app/lib/projects.ts). Posts never accept these — the post
+  // route's whitelist drops them — but the type is shared so the one editor
+  // in app/studio/BlockEditor.tsx can write both.
+  | "table"
+  | "embed";
 
 export interface Block {
   kind: BlockKind;
+  /** The words. For an image, its alt text; for a table, its rows as
+   *  pipe-separated lines (the first line is the header); for an embed, the
+   *  frame's title. */
   text: string;
-  /** image only */
+  /** image: the photo. embed: the live page. */
   url?: string;
   width?: number;
   height?: number;
+  /** image, embed: the line under it on the published page. Projects only —
+   *  a post's image has alt text and nothing beneath it. */
+  caption?: string;
 }
 
 export interface PostMeta {
@@ -63,7 +74,7 @@ function toMeta(row: Row): PostMeta {
 
 export function countWords(blocks: Block[]): number {
   return blocks.reduce(
-    (n, b) => n + (b.kind === "image" || b.kind === "divider" ? 0 : b.text.trim().split(/\s+/).filter(Boolean).length),
+    (n, b) => n + (b.kind === "image" || b.kind === "divider" || b.kind === "embed" || b.kind === "table" ? 0 : b.text.trim().split(/\s+/).filter(Boolean).length),
     0
   );
 }

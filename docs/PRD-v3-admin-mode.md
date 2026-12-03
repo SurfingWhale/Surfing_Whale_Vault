@@ -2873,3 +2873,44 @@ The last is the one that matters. Removing the backstop turns it into
 `verify-intro` had stopped running in fresh containers: it imports `pngjs`,
 which — like `playwright` in §45 — was never declared. A scan of every import
 in `scripts/` found it was the last one. Declared, pinned at 7.0.0.
+
+## 48. Projects are written in the studio, not in Notion — 2026-12-03
+
+**Asked.** "Migrasiin ajah, jangan pake Notion lagi — ensure gw bisa nulis
+project dengan kualitas yang sama untuk sisi data analyst."
+
+**Before.** A project was a Notion row that reached the site only if four
+properties were right, and its page was Notion blocks under a plain title —
+nothing like the hand-written studies (CaseHeader, numbered sections, maps,
+tables). Writing one well needed Claude.
+
+**Now.**
+- `surfingwhale_projects` (supabase/surfing-whale.sql): the CaseHeader parts as
+  columns (kicker, title, claim, facts, made rows), the directory group and
+  method line, and the body as blocks.
+- `/studio → Projects` (app/studio/ProjectWriter.tsx). The block editor was
+  lifted out of Writer into app/studio/BlockEditor.tsx so posts and projects
+  share it; projects also get **tables** (`| ` shortcut, pipe rows, Enter twice
+  to leave), **live embeds** (https or a /path, sandboxed) and **image
+  captions**.
+- `/work/p/<slug>` renders like /work/padel: CaseHeader, the opening, then one
+  numbered section per `##` heading (app/components/ProjectBody.tsx). Figures
+  columns right-align on their own.
+- Home directory and cards read the table; a project sits in the group chosen
+  for it. Cards link to the page instead of opening the Notion modal.
+- Publishing refuses a key, password or private repo and names the block.
+- Removed: app/lib/notion.ts, notionIds, ProjectBlocks, Projectmodal,
+  ProjectNotes (and its use on six pages), /api/notion, /api/sync-images, and
+  the @notionhq/client, puppeteer-core and @sparticuz/chromium packages.
+- `/api/keepalive` + a daily Vercel cron so the free Supabase project does not
+  pause and empty the site again.
+
+**Still needed from Fauzy.** Run supabase/surfing-whale.sql once (it now
+creates the projects table), restore the paused Supabase project, and re-write
+or paste any Notion-only project (datelogs, CraftLeadTree) into the studio.
+`NOTION_API_KEY` stays: the guestbook and access requests still use it.
+
+**Tests.** verify-publishing (rewritten) and verify-projects (new), both proved
+against the bug. verify-rhythm and verify-showreel were red before this change
+(ShareButton's 10px step; the SalesPal reel is a Remotion player, not a
+`<video>`).

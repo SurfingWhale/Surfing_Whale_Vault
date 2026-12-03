@@ -113,3 +113,54 @@ create trigger surfingwhale_photos_touch
 
 alter table public.surfingwhale_photos enable row level security;
 revoke all on public.surfingwhale_photos from anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Projects: the case studies.
+--
+-- These used to be a Notion database read at build time, behind a gate of
+-- Visibility, a #Finished tag and a restriction flag, with a scrubber for
+-- anything that looked like a key. That meant a project could only be written
+-- somewhere other than the site, and only reached the site if four properties
+-- were right. Now a project is written in /studio like a post, and published
+-- by one switch.
+--
+-- The columns are the parts of a case-study header (app/components/
+-- CaseHeader.tsx): the kicker above the title, the facts line, the claim, and
+-- the "made" rows. `section` is the directory group the row sits in on the
+-- home page. Everything after that is blocks, as in a post, with tables and
+-- live embeds added.
+create table if not exists public.surfingwhale_projects (
+  id          uuid primary key default gen_random_uuid(),
+  slug        text not null unique check (slug <> ''),
+  title       text not null default '',
+  -- One or two words, for the home page stage, where names sit on one line.
+  short       text not null default '',
+  kicker      text not null default '',
+  -- The answer, in one or two sentences, before any of the working.
+  claim       text not null default '',
+  -- What kind of work it is: "Gap analysis · 140 courts against population".
+  method      text not null default '',
+  section     text not null default 'More'
+              check (section in ('Built','Spatial','Early','More')),
+  facts       jsonb not null default '[]'::jsonb,   -- ["2026", "Python · GeoPandas", …]
+  made        jsonb not null default '[]'::jsonb,   -- [{"label":"Data","value":"BPS 2024"}, …]
+  link        text not null default '',
+  cover       text not null default '',
+  date        date not null default current_date,
+  published   boolean not null default false,
+  words       integer not null default 0,
+  blocks      jsonb not null default '[]'::jsonb,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+create index if not exists surfingwhale_projects_published_date
+  on public.surfingwhale_projects (published, date desc);
+
+drop trigger if exists surfingwhale_projects_touch on public.surfingwhale_projects;
+create trigger surfingwhale_projects_touch
+  before update on public.surfingwhale_projects
+  for each row execute function public.surfingwhale_touch();
+
+alter table public.surfingwhale_projects enable row level security;
+revoke all on public.surfingwhale_projects from anon, authenticated;

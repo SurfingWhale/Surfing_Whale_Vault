@@ -8,16 +8,20 @@
 //
 // The Three.js particle backdrop was archived alongside Spline — PRD v2 §6.
 
-import { useState } from "react";
-import Link from "next/link";
-import type { NotionProject } from "@/app/lib/notion";
-import { ProjectModal } from "@/app/components/Projectmodal";
 import { SectionLabel } from "@/app/components/SectionLabel";
 import { CaseFolder } from "@/app/components/CaseFolder";
 import { MarkSheet } from "@/app/components/FinanceSheets";
 import { MapSheet, IsoSheet } from "@/app/components/PadelSheets";
 
-interface Props { projects: NotionProject[]; }
+/** A project written in /studio, as a card. Plain data: this is a client file. */
+export interface ProjectCard {
+    slug: string;
+    title: string;
+    subtitle: string;
+    image: string;
+}
+
+interface Props { projects: ProjectCard[]; }
 
 // The recap on the left, the mark on the right, Beranda in the middle. Order
 // here is paint order, not layout — Beranda is listed last so it is the sheet
@@ -116,12 +120,6 @@ const WRITTEN_UP = [
 ];
 
 export function ProjectSection({ projects }: Props) {
-    const [selectedProject, setSelectedProject] = useState<NotionProject | null>(null);
-
-    // Opening is free; the gate now sits partway through the story itself,
-    // so a visitor can read the opening before being asked for anything.
-    const openProject = (project: NotionProject) => setSelectedProject(project);
-
     return (
         <section className="w-full py-24 border-t border-border section-rule">
         <div id="project" data-reveal className="frame">
@@ -177,18 +175,16 @@ export function ProjectSection({ projects }: Props) {
 
                 {projects.map((project) => (
                 <CaseFolder
-                    key={project.id}
-                    onActivate={() => openProject(project)}
+                    key={project.slug}
+                    href={`/work/p/${project.slug}`}
                     title={project.title}
-                    subtitle={project.subGroup || project.tags.filter((x) => !x.startsWith("#")).join(" · ")}
-                    sheets={sheetsFrom([project.image], "")}
+                    subtitle={project.subtitle}
+                    sheets={project.image ? sheetsFrom([project.image], "") : undefined}
                 />
                 ))}
             </div>
             </div>
         </div>
-
-        <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
         </section>
     );
 }

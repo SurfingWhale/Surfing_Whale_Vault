@@ -8,6 +8,14 @@ no way to hear the answer to a different one.
 
 These rules bind both the code and anyone, human or agent, working on it.
 
+> **3 December 2026 — projects no longer come from Notion.** They are written
+> in `/studio → Projects` and stored in Supabase (`surfingwhale_projects`).
+> §2–§4 describe the Notion gate and are kept as the history of why the rules
+> exist; what still binds is §1 (nothing restricted goes up), §5 (what never
+> leaves), §6 (the cut is on the server), §7–§8 (only Fauzy publishes), and
+> §9–§10 below, which describe the code as it is now. Notion still holds the
+> guestbook and the access requests, which never publish project content.
+
 ---
 
 ## 1. The absolute rule
@@ -152,54 +160,47 @@ found, name the specific concern, and let him choose.
 
 ## 9. The surfaces this applies to
 
-Every place a Notion row can reach a reader. Adding one means adding it here.
+Every place a project can reach a reader. Adding one means adding it here.
 
-| Surface | What it shows | Where the gate runs |
+| Surface | What it shows | Where the rule runs |
 | --- | --- | --- |
-| The project index | Rows that pass §3, minus superseded ones | `getProjects` |
-| `/work/p/<slug>` | One row's story half | `getProjectBySlug` + `storyOnly` |
-| `/api/notion/<id>` | Only ids the index publishes | `isPublishableId` |
-| **A written page's notes** | **The row a hand-written case study replaced** | **`getProjectNotes` + `storyOnly`** |
+| The home page directory and cards | Published projects only | `listProjects` (drafts filtered in the query) |
+| `/work/p/<slug>` | One published project; a draft is a 404 | `getProject` + `publicBlocks` |
+| Publishing from the studio | Refused if any field or block looks like §5 | `carriesSecret` in `/api/studio/project` |
+| A live embed | Only `https:` or a path on this site, sandboxed | `embedSrc`, then `EmbedFrame`'s sandbox |
 
-The last one was added on 5 November 2026 and needs saying plainly, because it
-publishes rows the index deliberately hides.
+**Publishing is the clearing step of §7.** Only Fauzy presses Publish. An
+agent may write a draft or report what it found; it does not publish.
 
-**A superseded row is not a cleared row.** It is a row that happens not to be
-in the index, because a hand-written page took its place. Its `Visibility`
-still decides, and `getProjectNotes` applies §3 in full by calling the same
-`getPublishableRows` the index calls — one implementation, two callers. The
-gate was split out from `getProjects` for exactly this reason: two copies of a
-three-part safety check, one per caller, is how they drift.
+**Refused, not redacted.** A draft may hold a key while it is being written.
+Publishing it is refused with the block number, so it can be taken out. The
+public page drops any such block again (`publicBlocks`), in case one is stored
+from before the check or written straight into the table — half a key is still
+a key, so the block goes whole.
 
-`ProjectNotes` is a Server Component and must stay one, per §6.
-
-It is **fail-closed by construction**: no superseded row, a row that fails the
-gate, no `NOTION_API_KEY`, Notion unreachable, or nothing left after the split
-all render nothing at all. A page without notes looks like a page that never
-had them.
+**Fail-closed.** A database that is down or paused shows no studio projects;
+the hand-written case studies carry the page alone. A daily cron
+(`/api/keepalive`, `vercel.json`) keeps the free project from pausing.
 
 ## 10. The rules are tested
 
-`scripts/verify-publishing.mjs`, added 5 November 2026. Until then every rule
-in this document was implemented and none was tested — the only
-safety-critical code in the repository with no checker.
+`scripts/verify-publishing.mjs`: fixtures against `app/lib/scrub.ts` and
+`app/lib/projects.ts`, nothing touching a real database. Both directions —
+secrets withheld, **and** ordinary prose kept, because a net that eats normal
+sentences gets loosened by whoever it annoys. §5's own examples are in it.
 
-Forty-one assertions against fixtures, nothing touching the real workspace. It
-checks both failure directions: that secrets are withheld, **and** that
-ordinary prose is not, because a gate that eats normal sentences gets loosened
-by whoever it annoys. §5's own examples are in there — "berbagi satu password"
-publishes, `password: hunter2` does not.
+Proved against the bug: emptying `SECRETS` turns the 14 pattern checks red;
+making `publicBlocks` return its input turns its checks red; letting
+`embedSrc` accept anything turns seven checks red.
 
-Proved both ways. Emptying `SECRETS` turns 11 must-withhold checks red while
-all four must-publish checks stay green. Returning `false` from `isRestricted`
-turns all seven restriction checks red.
-
-Run it before changing anything in `app/lib/notion.ts`.
+`scripts/verify-projects.mjs` drives the real studio against
+`scripts/fake-supabase.mjs`: write, publish, read the page, refuse a key,
+unpublish. Proved against removing the Projects room, removing the section
+split, and removing the publish refusal.
 
 ---
 
-*Enforced in `app/lib/notion.ts` (`isRestricted`, `getPublishableRows`,
-`storyOnly`, `getProjectNotes`, `publicImage`, `publicLink`),
-`app/components/ProjectNotes.tsx` and `app/api/notion/[id]/route.ts`. Changing
-those files means changing this document first, and running
-`scripts/verify-publishing.mjs` after.*
+*Enforced in `app/lib/scrub.ts`, `app/lib/projects.ts`
+(`publicBlocks`, `embedSrc`, `listProjects`, `getProject`) and
+`app/api/studio/project/route.ts`. Changing those files means changing this
+document first, and running both checkers after.*

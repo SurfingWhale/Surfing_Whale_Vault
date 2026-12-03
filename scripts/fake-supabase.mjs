@@ -34,6 +34,13 @@ const STORE = { library: [...FILES], darkroom: [...FILES], archive: [] };
 // does.
 const PHOTOS = new Map();
 
+// The projects table, in memory: enough PostgREST for /studio → Projects and
+// /work/p/<slug> to run for real — insert, update by id, read by slug, list
+// published. `eq.` filters only; anything else is ignored.
+const PROJECTS = new Map();
+let nextId = 1;
+const uuid = () => `00000000-0000-4000-8000-${String(nextId++).padStart(12, "0")}`;
+
 createServer(async (req, res) => {
   let body = "";
   for await (const c of req) body += c;
@@ -62,6 +69,32 @@ createServer(async (req, res) => {
     // GET: published=true for the gallery, public_id=in.(...) for the studio.
     const rows = [...PHOTOS.values()];
     return send(200, req.url.includes("published=eq.true") ? rows.filter((r) => r.published) : rows);
+  }
+
+  if (req.url.startsWith("/rest/v1/surfingwhale_projects")) {
+    const url = new URL(req.url, "http://x");
+    const eqs = [...url.searchParams].filter(([, v]) => v.startsWith("eq."))
+      .map(([k, v]) => [k, decodeURIComponent(v.slice(3))]);
+    const match = (r) => eqs.every(([k, v]) => String(r[k]) === v);
+    // .single()/.maybeSingle() on a write ask for one object, not an array.
+    const one = (req.headers.accept || "").includes("vnd.pgrst.object");
+    const reply = (rows, code = 200) =>
+      one ? (rows[0] ? send(code, rows[0]) : send(406, { code: "PGRST116", message: "0 rows" })) : send(code, rows);
+    if (req.method === "POST") {
+      const row = { id: uuid(), ...JSON.parse(body || "{}") };
+      PROJECTS.set(row.id, row);
+      return reply([row], 201);
+    }
+    if (req.method === "PATCH") {
+      const hit = [...PROJECTS.values()].filter(match);
+      for (const r of hit) Object.assign(r, JSON.parse(body || "{}"));
+      return reply(hit);
+    }
+    if (req.method === "DELETE") {
+      for (const r of [...PROJECTS.values()].filter(match)) PROJECTS.delete(r.id);
+      return send(200, []);
+    }
+    return reply([...PROJECTS.values()].filter(match));
   }
 
   if (req.method === "GET" && req.url.startsWith("/rest/v1/"))
