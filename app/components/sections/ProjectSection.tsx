@@ -10,6 +10,7 @@
 
 import { SectionLabel } from "@/app/components/SectionLabel";
 import { CaseFolder } from "@/app/components/CaseFolder";
+import { FolderRail } from "@/app/components/FolderRail";
 import { MarkSheet } from "@/app/components/FinanceSheets";
 import { MapSheet, IsoSheet } from "@/app/components/PadelSheets";
 
@@ -135,7 +136,7 @@ export function ProjectSection({ projects }: Props) {
             {/* Two, not one. A single featured folder said the finance
                 dashboard was the work and everything else was a footnote,
                 which was never true. */}
-            <div data-spot className="grid gap-10 sm:grid-cols-2 sm:gap-8">
+            <FolderRail label="Selected case studies" className="min-w-0">
             <CaseFolder
                 href="/work/finance-dashboard"
                 title="A ledger that behaves like a product"
@@ -148,7 +149,7 @@ export function ProjectSection({ projects }: Props) {
                 subtitle="Gap analysis · 140 courts against BPS population, 22 kelurahan"
                 sheets={PADEL_SHEETS}
             />
-            </div>
+            </FolderRail>
             </div>
 
             {/* ── Tier two: everything else, as a list ──────────────────── */}
@@ -162,7 +163,7 @@ export function ProjectSection({ projects }: Props) {
             {/* Folders, not a list. The small square thumbnails read as a
                 different species from the two featured folders above; these
                 are the same component at the same scale. */}
-            <div className="grid gap-10 sm:grid-cols-2 sm:gap-8">
+            <FolderRail label="Other work" className="min-w-0">
                 {WRITTEN_UP.map((w) => (
                 <CaseFolder
                     key={w.href}
@@ -182,7 +183,7 @@ export function ProjectSection({ projects }: Props) {
                     sheets={project.image ? sheetsFrom([project.image], "") : undefined}
                 />
                 ))}
-            </div>
+            </FolderRail>
             </div>
         </div>
         </section>

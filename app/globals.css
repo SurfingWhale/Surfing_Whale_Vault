@@ -2055,3 +2055,21 @@ html[data-foot] .visitor-card {
   .hallo-plate-5 { grid-area: 9 / 5 / 12 / 8; display: flex; }
   .hallo-plate-6 { grid-area: 8 / 9 / 11 / 12; display: flex; }
 }
+
+/* The folder deck on a phone (FolderRail). The cards either side of the front
+   one sit back — smaller and quieter — so the row reads as a deck with one
+   card held up, not a strip of equals. Only once the deck has measured which
+   card is in front (:has([data-front])), so nothing is dimmed before the
+   script runs or on a wide screen, where the rail is a grid. */
+@media (max-width: 639px) {
+  .folder-rail-card {
+    transition: transform 420ms var(--ease-out), opacity 420ms var(--ease-out);
+  }
+  .folder-rail:has([data-front]) .folder-rail-card:not([data-front]) {
+    transform: scale(0.9);
+    opacity: 0.55;
+  }
+}
+@media (max-width: 639px) and (prefers-reduced-motion: reduce) {
+  .folder-rail-card { transition: none; }
+}

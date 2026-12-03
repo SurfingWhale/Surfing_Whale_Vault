@@ -32,6 +32,7 @@ export function CaseFolder({
   title,
   subtitle,
   sheets = DEFAULT_SHEETS,
+  forceOpen,
 }: {
   /** Where the folder leads. Omit when `onActivate` opens something in place. */
   href?: string;
@@ -42,6 +43,9 @@ export function CaseFolder({
   title: string;
   subtitle: string;
   sheets?: Sheet[];
+  /** Set by a FolderRail on a phone: the rail knows which folder is the one
+   *  in front, so it decides, and the folder's own scroll watch stands down. */
+  forceOpen?: boolean;
 }) {
   // Hover drives this on desktop, where a click can go straight through to
   // the case study because the folder has already been seen open.
@@ -69,6 +73,7 @@ export function CaseFolder({
   // straight through to the case study.
   useEffect(() => {
     const el = root.current;
+    if (forceOpen !== undefined) return;
     if (!el || !window.matchMedia("(hover: none)").matches) return;
     const io = new IntersectionObserver(
       ([entry]) => {
@@ -79,7 +84,15 @@ export function CaseFolder({
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [forceOpen === undefined]);
+
+  // In a rail, the rail's answer wins. Having been the front card counts as
+  // having been seen open, so a tap goes straight through.
+  useEffect(() => {
+    if (forceOpen === undefined) return;
+    setOpen(forceOpen);
+    if (forceOpen) setPeeking(true);
+  }, [forceOpen]);
 
   const onClick = (e: React.MouseEvent) => {
     const touched = pointer.current === "touch" || pointer.current === "pen";
