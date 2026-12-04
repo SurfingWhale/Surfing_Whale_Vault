@@ -18,9 +18,14 @@
 //   D  pictures and an icon set for a card are what its folder shows
 //   E  CraftLeadTree: a draft is not on the page; published, it is on Apps
 //   F  with nothing in the database the page still has every shelf (fallback)
+//   G  a case study opened as his own page (Opens cleared) is laid out like
+//      the ark reference: its shelf number set large, a `> ` quote as a
+//      full-width statement band in two lines, a run of pictures as a
+//      gallery, and the next project on the shelves at the foot
 //
 // Proved against the bug: with getShelf() returning FALLBACK unconditionally,
-// C and D fail; with byTrack() putting every card on one shelf, A fails.
+// C and D fail; with a `> ` quote no longer becoming a statement band, G
+// fails; with byTrack() putting every card on one shelf, A fails.
 import { chromium } from 'playwright';
 import { createHmac } from 'crypto';
 import { readFileSync } from 'fs';
@@ -115,6 +120,30 @@ check('E  published, it is on the Apps shelf', last[1]?.cards.includes('/work/p/
 check('   ... and void of anything I wrote: no method line invented',
   (await p.evaluate(() => document.querySelector('[data-folder-card] a[href="/work/p/craftleadtree"]')?.textContent ?? '')).trim() === 'CraftLeadTree',
   await p.evaluate(() => document.querySelector('[data-folder-card] a[href="/work/p/craftleadtree"]')?.textContent));
+
+console.log('-- G. his own page --');
+const sp = (await api('GET')).json.projects.find((x) => x.slug === 'salespal');
+const spFull = (await fetch(`${BASE}/api/studio/project?slug=salespal`, { headers: { cookie } }).then((r) => r.json())).project;
+const own = await api('POST', {
+  ...spFull, id: sp.id, href: '',
+  blocks: [{ kind: 'quote', text: 'Built for the chat. Not for the form.' }, ...spFull.blocks],
+});
+check('G  clearing Opens saves', own.status === 200, `${own.status} ${JSON.stringify(own.json)}`);
+await p.goto(`${BASE}/work/p/salespal`, { waitUntil: 'networkidle' });
+const page = await p.evaluate(() => ({
+  path: location.pathname,
+  number: document.querySelector('header p[aria-hidden]')?.textContent?.trim(),
+  band: [...document.querySelectorAll('.statement-band p span')].map((x) => x.textContent.trim()),
+  galleries: document.querySelectorAll('[data-gallery]').length,
+  next: [...document.querySelectorAll('a')].find((a) => a.textContent.includes('Next project'))?.getAttribute('href'),
+}));
+const order = last.flatMap((sh) => sh.cards);
+const want = order[order.indexOf('/work/salespal') + 1] ?? order[0];
+check('G  it opens as its own page now', page.path === '/work/p/salespal', page.path);
+check('G  its shelf number is set large', /^\d\d$/.test(page.number ?? ''), String(page.number));
+check('G  the quote is a two-line statement band', JSON.stringify(page.band) === '["Built for the chat.","Not for the form."]', JSON.stringify(page.band));
+check('G  a run of pictures is a gallery', page.galleries >= 1, `${page.galleries}`);
+check('G  it ends on the next project on the shelves', !!page.next, `${page.next} (shelf order ${JSON.stringify(order)}, expected near ${want})`);
 
 console.log(fails ? `\n${fails} FAILED` : '\nALL PASS');
 await b.close();

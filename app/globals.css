@@ -2117,3 +2117,10 @@ html[data-foot] .visitor-card {
 @media (max-width: 639px) and (prefers-reduced-motion: reduce) {
   .folder-rail-card { transition: none; }
 }
+
+/* A studio case study's statement band (ProjectBody): the index stage's dark
+   and its accent, so the one bright colour on the site means the same thing
+   wherever it appears. */
+.statement-band {
+  --stage-accent: #c8f169;
+}

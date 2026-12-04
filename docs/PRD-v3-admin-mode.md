@@ -3006,3 +3006,26 @@ The two SQL files have to be run in whichever project SUPABASE_URL names.
 studio reach the page; a blank line splits paragraphs; "Back to the original"
 restores it; a key is refused. Proved against page.tsx not passing the copy
 and against saveCopy never deleting.
+
+## 52. A case study page laid out like the ark reference — 2026-12-04
+
+**Asked.** A link — byblessing.com/projects/ark — and "lanjut". Read at
+1440px and 390px (the host added to the session's network for it).
+
+**What the reference does, and what each became.** It opens with "Project 01"
+set huge, a giant title and one paragraph; then the role and a row of
+labelled columns; a full-width colour band with one line said large, its
+second half in the accent; a sideways gallery of big frames with labels and
+round arrows; and the next project, set large with its picture.
+On /work/p/<slug> (app/components/ProjectHero.tsx, ProjectBody.tsx,
+ProjectGallery.tsx): the number is the project's place on his shelves, the
+paragraph his Claim, "At a glance" his Facts and Made-from rows; a `> ` quote
+in the studio becomes a statement band on the index stage's dark, two
+sentences split across two lines with the second in the stage accent; two or
+more pictures in a row become a gallery that keeps each picture's shape at
+one height (a 4:5 crop cut the screenshots in half); the page ends on the
+next project on the shelves. Nothing new to fill in: it is all drawn from
+what the studio already holds.
+
+**Tests.** verify-shelf G (proved against the quote no longer becoming a
+band); verify-projects' facts check follows the new header.

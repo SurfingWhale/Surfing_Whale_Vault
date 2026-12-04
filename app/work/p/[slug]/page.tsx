@@ -10,7 +10,7 @@
 // server rather than being sent and hidden.
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { CaseHeader } from "@/app/components/CaseHeader";
+import { NextProject, ProjectHero } from "@/app/components/ProjectHero";
 import { ProjectBody, split } from "@/app/components/ProjectBody";
 import { ReadBlock, ReadNav, ReadPage } from "@/app/components/Read";
 import { ShareRow } from "@/app/components/ShareRow";
@@ -19,7 +19,7 @@ import { ReadMoreGate } from "@/app/components/ReadMoreGate";
 import { JsonLd, articleGraph, breadcrumbs } from "@/app/lib/schema";
 import { SITE } from "@/app/lib/site";
 import { gateEnabled, isReader } from "@/app/lib/accessSession";
-import { SUPERSEDED, getProject, listProjects, publicBlocks } from "@/app/lib/projects";
+import { SUPERSEDED, cardHref, getProject, listProjects, publicBlocks } from "@/app/lib/projects";
 
 export const revalidate = 60;
 
@@ -64,8 +64,6 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-const linkish =
-  "text-[13px] font-medium text-fg underline decoration-border-strong underline-offset-[3px] hover:decoration-[var(--accent-soft)] transition-colors duration-200";
 
 export default async function ProjectPage({ params }: Params) {
   const { slug } = await params;
@@ -83,7 +81,11 @@ export default async function ProjectPage({ params }: Params) {
   const shown = locked ? parts.slice(0, 1) : parts;
   const withheld = locked && parts.length > shown.length;
   const url = `${SITE}/work/p/${slug}`;
-  const facts = project.facts.length ? project.facts : project.date ? [project.date.slice(0, 4)] : [];
+  // Its place on his shelves gives it its number, and the one after it is
+  // where the page ends — the order he set in the studio, not the date.
+  const shelf = await listProjects();
+  const at = shelf.findIndex((p) => p.slug === slug);
+  const next = shelf.length > 1 && at >= 0 ? shelf[(at + 1) % shelf.length] : null;
 
   return (
     <ReadPage>
@@ -100,23 +102,16 @@ export default async function ProjectPage({ params }: Params) {
       <ReadNav share={{ url, title: project.title }} />
 
       <article className="py-16">
-        <ReadBlock>
-          <CaseHeader
-            scale="display"
-            kicker={project.kicker || undefined}
-            title={project.title}
-            facts={facts}
-            claim={project.claim}
-            made={project.made}
-          />
-          {project.link && (
-            <p className="-mt-4 mb-10">
-              <a href={project.link} target="_blank" rel="noopener noreferrer" className={linkish}>
-                Open the project <span aria-hidden="true">↗</span>
-              </a>
-            </p>
-          )}
-        </ReadBlock>
+        <ProjectHero
+          number={at >= 0 ? at + 1 : 1}
+          title={project.title}
+          kicker={project.kicker}
+          claim={project.claim}
+          facts={project.facts}
+          made={project.made}
+          link={project.link}
+          mark={project.mark || undefined}
+        />
 
         {shown.length === 0 ? (
           <ReadBlock text>
@@ -132,6 +127,10 @@ export default async function ProjectPage({ params }: Params) {
               <ReadMoreGate reason="Project" />
             </AccessProvider>
           </ReadBlock>
+        )}
+
+        {next && (
+          <NextProject href={cardHref(next)} title={next.title} image={next.backdrop || next.sheets[0]?.src || next.cover || undefined} />
         )}
 
         <ShareRow url={url} title={project.title} />

@@ -9,6 +9,7 @@ import type { Block } from "@/app/lib/writing";
 import { EmbedFrame } from "@/app/components/EmbedFrame";
 import { ReadBlock, ReadSection } from "@/app/components/Read";
 import { InkText } from "@/app/components/InkText";
+import { ProjectGallery } from "@/app/components/ProjectGallery";
 
 type Run = Block | { list: "bullet" | "number"; items: Block[] };
 
@@ -141,19 +142,72 @@ function Piece({ run }: { run: Run }) {
   }
 }
 
-export interface Part {
-  title?: string;
-  blocks: Block[];
+/**
+ * A piece of the page. A section is the numbered reading column. A statement
+ * and a gallery break out of it, edge to edge — the two moments the ark
+ * reference (byblessing.com) spends the whole width on: one line said large,
+ * and the work itself laid out to be looked through.
+ */
+export type Part =
+  | { kind: "section"; title?: string; blocks: Block[] }
+  | { kind: "statement"; text: string }
+  | { kind: "gallery"; images: Block[] };
+
+/**
+ * The opening (no title), then one section per heading. A `> ` quote becomes
+ * a statement band, and two or more images in a row become a gallery; the
+ * writing after either carries on in the same section's column.
+ */
+export function split(blocks: Block[]): Part[] {
+  const parts: Part[] = [{ kind: "section", blocks: [] }];
+  const current = () => {
+    const last = parts[parts.length - 1];
+    if (last.kind === "section") return last;
+    const next: Part = { kind: "section", blocks: [] };
+    parts.push(next);
+    return next;
+  };
+  for (let i = 0; i < blocks.length; i++) {
+    const b = blocks[i];
+    if (b.kind === "heading") { parts.push({ kind: "section", title: b.text, blocks: [] }); continue; }
+    if (b.kind === "quote") { parts.push({ kind: "statement", text: b.text }); continue; }
+    if (b.kind === "image") {
+      let j = i;
+      while (j < blocks.length && blocks[j].kind === "image") j++;
+      if (j - i >= 2) {
+        parts.push({ kind: "gallery", images: blocks.slice(i, j) });
+        i = j - 1;
+        continue;
+      }
+    }
+    current().blocks.push(b);
+  }
+  return parts.filter((p) => p.kind !== "section" || p.title || p.blocks.length > 0);
 }
 
-/** The opening (no title), then one part per heading. */
-export function split(blocks: Block[]): Part[] {
-  const parts: Part[] = [{ blocks: [] }];
-  for (const b of blocks) {
-    if (b.kind === "heading") parts.push({ title: b.text, blocks: [] });
-    else parts[parts.length - 1].blocks.push(b);
-  }
-  return parts.filter((p, i) => i > 0 || p.blocks.length > 0);
+/**
+ * One line said large, on the dark of the index stage. Two sentences split
+ * across two lines, the second in the stage's accent — "Made by hand. / Made
+ * to keep." One sentence stays one colour.
+ */
+function Statement({ text }: { text: string }) {
+  const m = text.match(/^(.+?[.!?])\s+(.+)$/);
+  return (
+    <section className="statement-band my-16 bg-[#101418] text-white">
+      <div className="frame py-24 sm:py-32 text-center">
+        <p className="mx-auto max-w-[18ch] text-[34px] sm:text-[56px] min-[66rem]:text-[80px] font-medium tracking-[-0.045em] leading-[1.02] text-balance">
+          {m ? (
+            <>
+              <span className="block">{m[1]}</span>
+              <span className="block text-[var(--stage-accent)]">{m[2]}</span>
+            </>
+          ) : (
+            text
+          )}
+        </p>
+      </div>
+    </section>
+  );
 }
 
 export function ProjectBody({ parts }: { parts: Part[] }) {
@@ -161,6 +215,8 @@ export function ProjectBody({ parts }: { parts: Part[] }) {
   return (
     <>
       {parts.map((part, i) => {
+        if (part.kind === "statement") return <Statement key={i} text={part.text} />;
+        if (part.kind === "gallery") return <ProjectGallery key={i} images={part.images} />;
         const body = group(part.blocks).map((run, k) => <Piece key={k} run={run} />);
         if (!part.title) {
           return (

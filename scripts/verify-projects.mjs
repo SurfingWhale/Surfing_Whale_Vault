@@ -126,7 +126,8 @@ const r = await page.evaluate(() => {
   return {
     h1: txt(h1),
     kicker: [...document.querySelectorAll('header p')].map(txt).includes('Spatial analysis · Bintaro'),
-    facts: [...document.querySelectorAll('header ul li')].map(txt),
+    // Facts are the "At a glance" line, one string, after the ark layout.
+    facts: [...document.querySelectorAll('header p')].map(txt).filter((t) => t.includes('17 courts')),
     claim: document.body.textContent.includes('the gap is in Ciputat'),
     nums, titles, ths, pop, name,
     iframe: f ? { src: f.getAttribute('src'), sandbox: f.getAttribute('sandbox') } : null,
@@ -135,7 +136,7 @@ const r = await page.evaluate(() => {
 });
 check('B  the title is the h1', r.h1 === 'Courts gather where the money already is', r.h1);
 check('B  the kicker sits above it', r.kicker, 'kicker missing');
-check('B  the facts are the header list', JSON.stringify(r.facts) === JSON.stringify(['Gap analysis', '17 courts', '2026']), JSON.stringify(r.facts));
+check('B  the facts are the at-a-glance line', JSON.stringify(r.facts) === JSON.stringify(['Gap analysis, 17 courts, 2026']), JSON.stringify(r.facts));
 check('B  the claim is on the page', r.claim, 'claim missing');
 check('C  two numbered sections, 01 and 02', JSON.stringify(r.nums) === '["01","02"]', JSON.stringify(r.nums));
 check('C  named by their headings', JSON.stringify(r.titles) === '["The question","The map"]', JSON.stringify(r.titles));
